@@ -3,28 +3,36 @@ title: "Beranda Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-11-08
+updated: 2026-11-24
 ---
 
-# Rapor PPSR
+# Beranda Rapor PPSR
 
-Pusat catatan proyek sistem manajemen rapor madrasah. Folder kode proyek ini juga menjadi vault Obsidian.
+Pusat dokumentasi kondisi kode Rapor Pondok. Root proyek juga dipakai sebagai vault Obsidian; catatan berada di `docs`.
 
-## Mulai di sini
+## Urutan baca untuk AI
 
-- [[Peta Fitur Rapor PPSR]] — fitur dan lokasi implementasi.
-- [[Relasi Data Rapor PPSR]] — hubungan model utama.
-- [[Panduan Pengembangan Rapor PPSR]] — aturan kerja dan Laravel Boost.
-- [[Catatan Pemeriksaan Rapor PPSR]] — fakta dan batas pemeriksaan saat ini.
-- [[Template Catatan Pengembangan]] — salin untuk mencatat pekerjaan berikutnya.
+1. [[AGENTS]]: instruksi proyek, skills, Boost, dan aturan perubahan. [[CLAUDE]] mengarahkan ke aturan yang sama.
+2. [[README]]: gambaran produk dan kebutuhan runtime.
+3. [[Peta Fitur Rapor PPSR]]: role, alur kerja, dan lokasi kode.
+4. [[Relasi Data Rapor PPSR]]: kategori dan periode akademik.
+5. [[Panduan Pengembangan Rapor PPSR]]: langkah menelusuri dan memverifikasi perubahan.
+6. [[Catatan Pemeriksaan Rapor PPSR]]: keterbatasan dan temuan yang belum diperbaiki.
+7. [[Panduan Deploy cPanel Aman]] bila berhubungan dengan hosting.
+8. Bagian terbaru [[memory]] untuk riwayat keputusan dan status pekerjaan.
 
-## Cara memakai vault
+## Sumber kebenaran
 
-Gunakan Quick Switcher untuk membuka catatan, Backlinks untuk melihat hubungan, dan Graph View untuk peta catatan. Catatan baru disimpan di `docs`.
+Dokumentasi merangkum kode yang dibaca pada 24 November 2026. Untuk perilaku aktual, periksa rute, komponen, model, view, migrasi, dan konfigurasi terkait. Skema/data produksi hanya dapat dipastikan dengan pemeriksaan lingkungan produksi yang diizinkan. Riwayat percakapan atau memory tidak membuktikan perubahan sudah terpasang di hosting.
 
-Untuk memakai template, buat catatan di `docs`, lalu jalankan perintah **Templates: Insert template** dan pilih Template Catatan Pengembangan.
+Dokumen tidak otomatis tersinkron dengan kode. Bila menemukan perbedaan, nyatakan perbedaannya dan verifikasi; jangan mengisi kekosongan dengan dugaan. Jangan menyatakan telah memahami seluruh implementasi hanya karena membaca catatan ini.
 
-> [!info] Sumber kebenaran
-> Dokumentasi ini merangkum kode yang dibaca pada 8 November 2026. Periksa kode terkait sebelum perubahan. Catatan tidak diperbarui otomatis ketika kode berubah.
+## Menjaga dokumentasi
 
-Dokumen lama tetap tersedia: [[README]], [[AGENTS]], [[memory]]. Catatan historis dalam memory perlu diverifikasi kembali terhadap implementasi saat ini.
+- Perubahan fitur: perbarui peta fitur dan relasi bila terdampak.
+- Perubahan operasional: perbarui panduan deploy serta catatan pemeriksaan.
+- Catat keputusan, pemeriksaan, dan status lokal/commit/push/deploy secara terpisah di memory.
+- Gunakan [[Template Catatan Pengembangan]] untuk catatan pekerjaan baru bila diminta.
+- Jangan memasukkan `.env`, token, APP_KEY, dump database, atau data pribadi siswa.
+
+Quick Switcher, Backlinks, dan Graph View dapat dipakai untuk menelusuri catatan. Vault tidak memberikan sinkronisasi kode atau pembatasan akses file.

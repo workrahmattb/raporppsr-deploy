@@ -179,3 +179,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+
+## Project documentation entry point
+
+For the current feature map, access model, academic-period behavior, and known limitations, start with `README.md` and `docs/Beranda Rapor PPSR.md`. Read the linked feature/data/development/check notes before modifying an unfamiliar area. Treat `memory.md` as dated history; verify implementation and deployment status from code and the relevant environment. Do not infer missing behavior from documentation or claim all features were verified.

@@ -272,3 +272,14 @@ if (!function_exists('toArabicNumerals')) {
 - Perbaikan terbaru tampilan Tahun Ajaran: `resources/views/livewire/admin/rapor/index.blade.php` mengganti `$ta->nama` menjadi `$ta->tahun`; `resources/views/livewire/wali-kelas/rapor/index.blade.php` mengganti `$kelas->tahunAjaran->nama` menjadi `$kelas->tahunAjaran->tahun`. Model TahunAjaran memakai kolom `tahun`, tanpa atribut `nama`, sehingga label sebelumnya kosong.
 - Perbaikan Tahun Ajaran hanya memperbaiki label yang sudah ada: admin memiliki dropdown, wali kelas menampilkan tahun pada informasi kelas dan belum memiliki dropdown Tahun Ajaran tersendiri. Tidak menambahkan pemilihan lintas tahun/kelas.
 - Kompilasi Blade dan `git diff --check` untuk perbaikan label Tahun Ajaran berhasil. Tidak ada migrasi atau perubahan dependensi. Perbaikan label masih lokal; belum ada push atau deploy yang dilakukan/dikonfirmasi untuk perubahan ini.
+
+
+## Pembaruan dokumentasi 24 November 2026
+
+- Pengguna meminta dokumentasi dirapikan agar AI memiliki panduan lengkap dengan bukti kode. README, Beranda, Peta Fitur, Relasi Data, Panduan Pengembangan, Catatan Pemeriksaan, dan panduan cPanel diselaraskan. AGENTS diberi pintu masuk dokumentasi; pengantar CLAUDE lama tentang Laravel 12/13 dan donasi diganti, blok Boost dipertahankan.
+- Kondisi kode sekarang: Cetak Rapor admin mengawali tahun dari semester aktif, daftar semester hanya tahun terpilih, perubahan tahun mengosongkan kelas/semester serta mereset pagination. Label tahun memakai `tahun`. Wali mengikuti tahun kelas; belum ada dropdown tahun tersendiri. Riwayat filter semester: 1 tes/7 assertion pernah lulus; tidak dijalankan ulang untuk pekerjaan dokumentasi.
+- Commit lokal terakhir yang diperiksa sebelumnya adalah d60b061; pengguna telah diberi panduan pull, belum mengirim konfirmasi hosting untuk commit tersebut. Jangan menyatakan fitur terakhir sudah ter-deploy tanpa memeriksa server.
+- Dicatat temuan belum diperbaiki: query semester `status = Aktif` pada Kehadiran/Catatan wali berbeda dari kolom `is_active` pada model/migrasi. Tidak mengubah kode aplikasi dalam pekerjaan dokumentasi.
+- README tidak lagi menjanjikan PHP 8.2 atau instalasi SQLite tanpa kendala. Platform dependensi saat ini PHP >=8.4; migrasi Maret memakai SQL MySQL dan memerlukan tinjauan konversi data.
+- Panduan deploy membedakan update Git rutin dari checkout terpisah/rsync, menyertakan penetapan ulang WEB_ROOT dan sinkronisasi build hanya jika berubah. Riwayat backup/status produksi tetap dipisahkan dari fakta lokal.
+- Tidak menambahkan suite tes atau mengklaim audit menyeluruh; tes historis sementara tidak menjadi regresi portabel. Tidak menjalankan migrasi, seeder, push, atau deployment pada pembaruan dokumentasi ini.

@@ -1,286 +1,61 @@
-<div align="center">
+# Rapor PPSR — Rapor Pondok
 
-# 📚 Rapor PPSR
+Aplikasi manajemen rapor madrasah berbasis Laravel 12 dan Livewire 4: data siswa/guru/kelas, penugasan guru, nilai, kehadiran, catatan wali kelas, PDF rapor berbahasa Arab, serta ekspor leger Excel. Data akademik dipisahkan menurut kategori Putra/Putri; guru dan mata pelajaran digunakan bersama dalam sekolah.
 
-**Sistem Informasi Manajemen Rapor Madrasah**
-*Islamic School (Madrasah) Report Card Management System*
+Dokumentasi ditinjau terhadap kode pada **24 November 2026**. Ini bukan hasil audit menyeluruh atau pemeriksaan langsung database produksi.
 
-A modern, role-based academic reporting platform for Madrasah — covering master data, grade entry,
-attendance, homeroom notes, printable report cards (rapor), and class ledgers (leger), with full
-**Arabic & Hijri date support**.
+## Mulai membaca
 
-[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
-[![Livewire](https://img.shields.io/badge/Livewire-4-FB50A0?style=flat-square&logo=livewire&logoColor=white)](https://livewire.laravel.com)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
+1. [AGENTS.md](AGENTS.md) — aturan kerja AI dan Laravel Boost.
+2. [Beranda dokumentasi](docs/Beranda%20Rapor%20PPSR.md) — urutan baca dan sumber kebenaran.
+3. [Peta fitur](docs/Peta%20Fitur%20Rapor%20PPSR.md) — role, akses, alur, dan lokasi implementasi.
+4. [Relasi data](docs/Relasi%20Data%20Rapor%20PPSR.md) — kategori, periode akademik, dan hubungan tabel.
+5. [Panduan pengembangan](docs/Panduan%20Pengembangan%20Rapor%20PPSR.md) — tooling dan pemeriksaan perubahan.
+6. [Catatan pemeriksaan](docs/Catatan%20Pemeriksaan%20Rapor%20PPSR.md) — batas verifikasi dan masalah yang perlu ditelusuri.
+7. [Panduan deploy cPanel](docs/Panduan%20Deploy%20cPanel%20Aman.md) — update hosting tanpa menimpa data.
+8. [memory.md](memory.md) — riwayat keputusan; bukan pengganti kode terbaru.
 
-</div>
+## Role
 
----
+| Role | Akses utama |
+| --- | --- |
+| `super_admin` | Kedua kategori, Kelola Admin, dan perubahan tahun ajaran/semester |
+| `admin` | Data akademik menurut `kategori_admin` Putra atau Putri; guru/mapel bersama |
+| `guru` | Input nilai sesuai penugasan tingkat dan kategori; dapat menjadi wali jika memiliki kelas wali |
+| `wali_kelas` | Kehadiran, catatan, rapor, dan leger kelas yang diwalikan |
 
-## ✨ Features
+Role disimpan sebagai satu nilai pada User. Guru yang menjadi wali dikenali melalui relasi kelas, bukan array multi-role. Periksa pembatasan data di komponen/model selain middleware rute; jangan menganggap Super Admin otomatis memiliki jaminan isolasi lintas sekolah pada semua fitur.
 
-### 🏫 Admin — Master Data
+## Teknologi
 
-- **Academic Years & Semesters** — manage `Tahun Ajaran` and `Semester` records with active-period flags; the active year is auto-preselected across the app.
-- **Classes (Kelas)** — full CRUD with student roster management (`Manage Siswa`), including class-level promotion data.
-- **Students (Siswa)** — full CRUD with profile detail view, optional NIS, entry date, and **Arabic name** support.
-- **Teachers (Guru)** — teacher management with Arabic name support.
-- **Subjects (Mata Pelajaran)** — subject CRUD grouped by education level (**VII – XII**: MTs & MA) with **Arabic subject names**.
-- **Teacher Assignments (Penugasan Guru)** — assign teachers to subjects per education level.
+Versi terpasang saat pemeriksaan: Laravel **12.49.0**, Livewire **4.1.0**, Flux **2.11.1**, Fortify **1.34.0**, Boost **2.10.3**, PHPUnit **11.5.50**, Laravel mPDF **2.1.13**, Laravel Excel **3.1.67**. Tailwind 4 dan Vite 7 digunakan untuk aset. Verifikasi ulang dengan `composer show --direct` dan lockfile frontend.
 
-### 📝 Grade Management (Guru)
+**Gunakan PHP 8.4 atau lebih baru yang kompatibel dengan lockfile.** Deklarasi dasar `composer.json` masih `^8.2`, tetapi dependensi terpasang mensyaratkan >=8.4. GD dan Mbstring diperlukan untuk PDF. DomPDF juga terpasang, tetapi jalur cetak rapor yang diperiksa menggunakan mPDF.
 
-- **Input Nilai** — teachers pick a class + their assigned subject and enter grades through a fast Livewire form (knowledge & skills scores).
-
-### 🧑‍🏫 Homeroom Tools (Wali Kelas)
-
-- **Attendance (Kehadiran)** — record sick / permitted / absent days per student per semester.
-- **Homeroom Notes (Catatan)** — write narrative remarks per student for each semester.
-- **Report Cards & Ledger** — preview and print rapor for their own class, including **batch printing for the entire class**.
-
-### 🖨️ Report Card Engine
-
-- **Per-student preview & print** — a print-ready rapor layout with identity box, grades, attendance, attitude scores, and signature section.
-- **Batch print** — print all report cards for one class in a single request.
-- **Configurable** — report date (Hijri-ready), and principal names for **MTs & MA** maintained in a singleton settings page.
-- **Arabic & Hijri support** — Arabic-Indic numeral conversion (`١٢٣`) and Arabic text rendering in printed output.
-
-### 📊 Class Ledger (Leger Kelas)
-
-- Consolidated grade ledger per class, available to Admin and Wali Kelas.
-- **One-click Excel export** with styled headings, column widths, and multiple sheets.
-
-### 🔐 Authentication & Access Control
-
-- Built on **Laravel Fortify** — login, optional **two-factor authentication**, profile & password management.
-- Custom **role middleware** with three roles: `admin`, `guru` (teacher), and `wali_kelas` (homeroom teacher) — users may hold both teacher roles.
-- **Per-user academic period** — each user's selected academic year & semester is stored on their account, so switching context never leaks between sessions.
-- True **SPA-like navigation** via Livewire `wire:navigate` — no full page reloads, no jQuery.
-
----
-
-## 👤 Roles & Permissions
-
-| Role | Slug | Capabilities |
-| --- | --- | --- |
-| **Admin** | `admin` | Full master data management, teacher assignments, report settings, all rapor & leger access |
-| **Guru** (Teacher) | `guru` | Grade entry for assigned classes & subjects |
-| **Wali Kelas** (Homeroom) | `wali_kelas` | Attendance, homeroom notes, rapor printing, class ledger for their own class |
-
-> Route access is enforced by a custom `role:` middleware alias registered in `bootstrap/app.php`.
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Version | Purpose |
-| --- | --- | --- |
-| [Laravel](https://laravel.com) | ^12.0 | Application framework |
-| [Livewire](https://livewire.laravel.com) | ^4.0 | Reactive full-stack components (SPA behavior) |
-| [Livewire Flux](https://fluxui.dev) | ^2.9 | UI component library |
-| [Tailwind CSS](https://tailwindcss.com) | ^4.0 | Utility-first styling |
-| [Vite](https://vite.dev) | ^7.0 | Frontend asset bundling |
-| [Laravel Fortify](https://github.com/laravel/fortify) | ^1.30 | Headless authentication (login, 2FA) |
-| [barryvdh/laravel-dompdf](https://github.com/barryvdh/laravel-dompdf) | ^3.1 | PDF rendering for report cards |
-| [carlos-meneses/laravel-mpdf](https://github.com/carlos-meneses/laravel-mpdf) | ^2.1 | PDF engine with Arabic/RTL support |
-| [maatwebsite/excel](https://docs.laravel-excel.com) | ^3.1 | Excel exports (class ledger) |
-| PHP | ^8.2 | Runtime |
-| Database | SQLite / MySQL | SQLite by default, MySQL supported via `.env` |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **PHP ≥ 8.2** with `pdo_sqlite` (or `pdo_mysql`), `mbstring`, `gd`, and `dom` extensions
-- **Composer**
-- **Node.js ≥ 20** and npm
-
-### Installation
+## Menyiapkan lingkungan pengembangan
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/rapor-ppsr.git
-cd rapor-ppsr
-
-# 2. Run the setup script (composer install, .env, app key, migrate, npm build)
-composer setup
-```
-
-Or set it up manually:
-
-```bash
+git clone https://github.com/workrahmattb/raporppsr-deploy.git
+cd raporppsr-deploy
 composer install
-cp .env.example .env
-php artisan key:generate
-
-# Configure your database in .env (SQLite works out of the box):
-# touch database/database.sqlite
-
-php artisan migrate --seed
-npm install && npm run build
+npm ci
 ```
 
-### Run the application
+Untuk instalasi baru, salin `.env.example` ke `.env`, buat APP_KEY baru, dan atur **database pengembangan kosong yang terpisah**. Periksa migrasi sebelum menjalankannya: migrasi `2026_03_15_000001...` memakai SQL khusus MySQL serta konversi kelas ke tingkat yang perlu ditinjau. Jangan menjanjikan SQLite bekerja langsung atau menjalankan instalasi otomatis tanpa pemeriksaan ini.
+
+`DatabaseSeeder` memanggil `SekolahSeeder` dan `AdminUserSeeder`; seeder admin membuat akun Super Admin dengan kredensial bawaan di sumber. Hanya gunakan untuk lingkungan baru yang terkendali dan ubah password. Jangan menjalankan seeder pada produksi yang sudah berisi data.
+
+Setelah database siap:
 
 ```bash
-php artisan serve
-# Open http://localhost:8000
+npm run build
+composer run dev
 ```
 
-<details>
-<summary><b>🔑 Default credentials (seeded)</b></summary>
+`composer setup` menjalankan pembuatan APP_KEY dan migrasi; **bukan prosedur update hosting**. Untuk aplikasi lama, pertahankan `.env`, APP_KEY, database, dan storage. Ikuti panduan deploy terpisah.
 
-| Field | Value |
-| --- | --- |
-| Login URL | `/login` |
-| Username | `admin` |
-| Password | `admin123` |
+## Verifikasi
 
-> ⚠️ **Important:** change the default password immediately in any non-local environment.
+Gunakan pengujian yang relevan jika tersedia, Pint untuk PHP yang berubah, dan build untuk perubahan aset. PHPUnit terpasang, tetapi saat pemeriksaan ini belum ada folder `tests/` atau `phpunit.xml` di repositori. Tes sementara yang tercatat di memory tidak merupakan suite regresi yang bisa diasumsikan tersedia pada komputer lain.
 
-</details>
-
-<details>
-<summary><b>🎬 Optional: seed demo data</b></summary>
-
-A test data seeder is available for development and screenshots:
-
-```bash
-php artisan db:seed --class=RaporTestDataSeeder
-```
-
-</details>
-
----
-
-## 🧑‍💻 Development
-
-Run the full development stack (Laravel server, queue worker, log tail, Vite dev server) with one command:
-
-```bash
-composer dev
-```
-
-### Code quality
-
-The project uses [Laravel Pint](https://github.com/laravel/pint) for code style:
-
-```bash
-composer lint       # fix style issues
-composer test:lint  # check only
-composer test       # lint + test suite
-```
-
----
-
-## 📂 Project Structure
-
-```
-├── app/
-│   ├── Exports/                  # Excel export classes (Leger Kelas)
-│   ├── Http/Middleware/          # RoleMiddleware (role: alias)
-│   ├── Livewire/
-│   │   ├── Admin/                # Master data, Rapor, Leger, Rapor Settings
-│   │   │   ├── Guru/             # Teacher CRUD
-│   │   │   ├── Kelas/            # Classes + roster management
-│   │   │   ├── LegerKelas/       # Class ledger + Excel export
-│   │   │   ├── MataPelajaran/    # Subject CRUD
-│   │   │   ├── PenugasanGuru/    # Teacher assignments
-│   │   │   ├── Rapor/            # Report card preview & printing
-│   │   │   ├── RaporSettings/    # Singleton settings page
-│   │   │   ├── Siswa/            # Student CRUD + profile
-│   │   │   └── TahunAjaran/      # Academic year & semester
-│   │   ├── Guru/                 # InputNilai (grade entry)
-│   │   ├── WaliKelas/            # Kehadiran, Catatan, Rapor, Leger
-│   │   ├── Dashboard.php
-│   │   └── SelectAcademicPeriod.php
-│   └── Models/                   # Eloquent models
-├── database/
-│   ├── migrations/               # Schema (students, grades, attendance, rapor…)
-│   └── seeders/                  # Admin, school, and test data seeders
-├── resources/views/
-│   ├── livewire/                 # Component views (incl. print layouts)
-│   └── layouts/                  # App & guest layouts
-└── routes/web.php                # Role-grouped route definitions
-```
-
----
-
-## 🏗️ Architecture Highlights
-
-- **Livewire-first design** — every feature is a Livewire component; controllers are only used for streaming print output. Business logic stays out of Blade templates.
-- **Role middleware** — a lightweight `RoleMiddleware` guards route groups (`role:admin`, `role:guru,wali_kelas`) instead of pulling in a heavy ACL package.
-- **Academic period on the user** — `users.session_tahun_ajaran_id` / `session_semester_id` hold each user's active context, set through the `SelectAcademicPeriod` component. All queries filter by the user's school (`sekolah_id`) and selected period.
-- **PDF pipeline** — print views are plain Blade rendered through DomPDF/mPDF, keeping print layouts fully separate from screen views. mPDF is used where Arabic shaping and RTL matter.
-- **Performance** — eager loading (`with()`) throughout to avoid N+1, and pagination on every listing.
-
----
-
-## 🖼️ Screenshots
-
-<!-- Drop screenshots into the docs/ folder and uncomment below.
-
-| Dashboard | Report Card |
-| --- | --- |
-| ![Dashboard](docs/screenshot-dashboard.png) | ![Report Card](docs/screenshot-rapor.png) |
-
--->
-
-*Coming soon — see [`docs/`](docs).*
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Multi-school support (per-school isolation is already modeled via `sekolah_id`)
-- [ ] Automated test coverage (Pest)
-- [ ] REST API layer for mobile clients
-- [ ] Bahasa Indonesia / English UI localization toggle
-- [ ] Dark mode
-- [ ] Student & parent self-service portal
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-Please run `composer lint` before submitting to keep the codebase consistent.
-
----
-
-## 🔒 Security
-
-If you discover a security vulnerability, please **do not** open a public issue.
-Report it directly to the maintainers via email instead.
-
----
-
-## 📄 License
-
-This project is open-sourced under the [MIT license](LICENSE).
-
----
-
-## 🙏 Acknowledgements
-
-- [Laravel](https://laravel.com) & the Livewire team
-- [Tailwind CSS](https://tailwindcss.com) & [Flux UI](https://fluxui.dev)
-- [DomPDF](https://github.com/dompdf/dompdf), [mPDF](https://mpdf.github.io), and [Laravel Excel](https://docs.laravel-excel.com)
-- The maintainers, teachers, and staff of **PPSR** who shaped this system
-
----
-
-<div align="center">
-Made with ❤️ for Madrasah education
-</div>
+Tidak semua fitur memakai periode pada akun; lihat penjelasan per fitur dalam dokumentasi. Tidak ada jaminan bahwa semua daftar dipaginasi, semua query bebas N+1, atau seluruh otorisasi telah diaudit.

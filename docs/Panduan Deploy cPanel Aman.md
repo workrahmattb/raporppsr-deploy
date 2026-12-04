@@ -9,8 +9,43 @@ tags:
 
 Panduan ini untuk **memperbarui aplikasi yang sudah berjalan dan sudah berisi data**, dengan akses Terminal cPanel. Kode berasal dari repositori `workrahmattb/raporppsr-deploy`. Jalankan langkah per langkah; jika satu langkah gagal, hentikan proses dan jangan lanjut ke migrasi atau membuka situs.
 
-> [!important] Status kesiapan
-> Pemeriksaan lokal: 22 pengujian akses dengan 92 assertion lulus, build frontend lulus, dan Composer valid. Ini belum merupakan pemeriksaan server hosting. Hosting harus menggunakan PHP 8.4, database lama harus dikenali, backup harus bisa dipulihkan, dan perubahan lokal harus sudah di-commit/push sebelum deploy.
+## Kondisi hosting dan cara memilih prosedur (24 November 2026)
+
+Root proyek pada Terminal bernama `raporppsr-deploy`. Document Root domain **terpisah**, yaitu `$HOME/public_html/rpi.ppsyafaaturrasul.com`. Jangan menyalin seluruh root Laravel ke sana. Pertahankan `index.php`, `.htaccess`, `.env`, APP_KEY, database dan storage hosting.
+
+Untuk update rutin melalui Git, ikuti alur berikut. Bagian 1–13 di bawah memuat prosedur lebih lengkap, termasuk alternatif checkout terpisah + rsync; **pilih satu metode penyalinan kode**, jangan mencampur dua metode tanpa memeriksa status Git hosting.
+
+1. Lokal: periksa diff, jalankan pemeriksaan relevan, commit kode dan aset yang diperlukan, lalu push branch yang digunakan hosting. Jangan menyimpan hash sebagai target tetap di panduan; catat hash dari `git rev-parse HEAD` tiap deploy.
+2. Hosting: masuk root yang memiliki `artisan`/`.env`, jalankan `git status --short`. Jika ada perubahan, telaah dulu; jangan reset/clean atau stash-pop seluruh perubahan khusus hosting.
+3. Buat backup privat file dan database sesuai cakupan perubahan. Catat commit lama. Pakai maintenance bila update berpotensi tidak konsisten. Setelah backup dengan umask 077, **kembalikan umask 022**.
+4. Jalankan `git pull --ff-only origin main`; verifikasi hash. Jika gagal, berhenti dan tangani penyebab, jangan meneruskan migrasi.
+5. Composer install dari lockfile bila dependensi berubah/diperlukan; jangan composer update. Tinjau migrasi pending bila ada perubahan skema, jangan migrate secara otomatis tanpa pemeriksaan.
+6. Jika build berubah, sinkronkan aset ke Document Root dengan blok berikut. Jika hanya Blade/logika filter dan build tidak berubah, penyalinan aset tidak diperlukan.
+7. Bersihkan/buat ulang cache dengan `php artisan optimize:clear` dan `php artisan optimize`; jalankan `php artisan up` setelah tahap berhasil. Periksa login, kategori, filter tahun/semester, simpan input, preview/PDF, dan jumlah data yang relevan. Pertahankan backup.
+
+Variabel shell tidak bertahan antar sesi. Tetapkan dan verifikasi path sebelum menyalin aset:
+
+```bash
+umask 022
+WEB_ROOT="$HOME/public_html/rpi.ppsyafaaturrasul.com"
+printf '%s\n' "$WEB_ROOT"
+test -d "$WEB_ROOT" && test -f public/build/manifest.json && {
+  mkdir -p "$WEB_ROOT/build" &&
+  cp -R public/build/. "$WEB_ROOT/build/" &&
+  find "$WEB_ROOT/build" -type d -exec chmod 755 {} \; &&
+  find "$WEB_ROOT/build" -type f -exec chmod 644 {} \;
+}
+```
+
+Periksa hasil setiap perintah. Jika path tidak benar atau syarat gagal, jangan lanjut. Tidak menggunakan `--delete`; tidak menyalin unggahan atau database lokal. CSS 404 sebelumnya disebabkan build belum disalin ke Document Root, bukan alasan untuk mengubah seluruh permission menjadi 777.
+
+### Diagnosis cetak PDF
+
+404 dapat berasal dari siswa/semester/kelas yang tidak sesuai atau akses kategori; cek Preview, route dan tahun kelas sebelum mengubah mPDF. Kebutuhan mPDF: GD/Mbstring serta temp directory yang dapat ditulis PHP website. Tes CLI berhasil tidak membuktikan lingkungan PHP website identik. `config/pdf.php` memakai `storage_path('app')`; baca error aktual sebelum mengubah path/izin. Log bisa berada pada channel/path lain; tidak adanya `laravel.log` bukan bukti tidak ada error. Jangan mengaktifkan APP_DEBUG publik atau menghapus data untuk diagnosis.
+
+### Batas status
+
+Tes lokal historis dicatat di [[Catatan Pemeriksaan Rapor PPSR]] dan [[memory]]; bukan pemeriksaan server saat ini. Tidak ada deploy dilakukan oleh pembaruan dokumen ini. Konfirmasi backup SQL/pemulihan dan versi hosting harus diperoleh dari lingkungan hosting.
 
 ## 1. Apa yang dipertahankan
 
@@ -44,7 +79,7 @@ Pastikan ekstensi PHP database MySQL (`pdo_mysql`), GD, Fileinfo, Mbstring, XML/
 
 ## 3. Siapkan commit di komputer lokal
 
-Perubahan fitur pada percakapan ini belum otomatis menjadi commit atau ter-push ke GitHub. Pembersihan cache/log dari pelacakan Git sudah disiapkan di index; file fisiknya tetap ada di komputer.
+Periksa status Git terkini; jangan mengasumsikan perubahan masih belum di-commit. Cache/log runtime sudah dilepas dari pelacakan pada pekerjaan sebelumnya.
 
 Dari folder proyek lokal:
 
@@ -54,7 +89,7 @@ npm run build
 git diff --cached --stat
 ```
 
-Pilih dan stage perubahan kode yang memang ingin diterbitkan. Pastikan termasuk berkas baru pada `app`, komponen Blade, keenam migrasi November, `composer.json`, `composer.lock`, `.gitignore`, serta `public/build/manifest.json` dan aset yang dirujuknya. Review juga penghapusan cache/log dari index yang sudah disiapkan.
+Pilih dan stage hanya perubahan yang akan diterbitkan. Sertakan file baru dan hasil build bila berubah. Migrasi November dan pembersihan runtime merupakan riwayat update sebelumnya, bukan daftar file wajib untuk setiap deploy.
 
 ```bash
 git diff --cached --name-only

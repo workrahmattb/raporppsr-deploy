@@ -2,15 +2,18 @@
 
 namespace App\Livewire;
 
-use Livewire\Component;
-use App\Models\TahunAjaran;
 use App\Models\Semester;
+use App\Models\TahunAjaran;
+use Livewire\Component;
 
 class SelectAcademicPeriod extends Component
 {
     public $tahun_ajaran_id = '';
+
     public $semester_id = '';
+
     public $tahunAjarans = [];
+
     public $semesters = [];
 
     protected $rules = [
@@ -28,6 +31,7 @@ class SelectAcademicPeriod extends Component
         // Pre-select active tahun ajaran if exists
         $activeTahunAjaran = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
             ->where('is_active', true)
+            ->orderByDesc('tanggal_mulai')->orderByDesc('id')
             ->first();
 
         if ($activeTahunAjaran) {
@@ -35,7 +39,7 @@ class SelectAcademicPeriod extends Component
             $this->loadSemesters();
 
             // Pre-select active semester if exists
-            $activeSemester = Semester::where('is_active', true)->first();
+            $activeSemester = Semester::where('tahun_ajaran_id', $this->tahun_ajaran_id)->where('is_active', true)->first();
             if ($activeSemester && $activeSemester->tahun_ajaran_id == $this->tahun_ajaran_id) {
                 $this->semester_id = $activeSemester->id;
             }

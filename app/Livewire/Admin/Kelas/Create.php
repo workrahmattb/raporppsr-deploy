@@ -43,6 +43,8 @@ class Create extends Component
     public function mount(): void
     {
         $this->kategori = auth()->user()->kategoriDiizinkan()[0] ?? '';
+        $this->tahun_ajaran_id = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
+            ->where('is_active', true)->orderByDesc('tanggal_mulai')->orderByDesc('id')->value('id') ?? '';
     }
 
     public function save()

@@ -3,28 +3,42 @@ title: "Catatan Pemeriksaan Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-11-08
+updated: 2026-11-24
 ---
 
 # Catatan Pemeriksaan Rapor PPSR
 
-Kembali ke [[Beranda Rapor PPSR]].
+Kembali ke [[Beranda Rapor PPSR]]. Ditinjau 24 November 2026; penelusuran kode/dokumen lokal, bukan audit keamanan lengkap atau pengujian browser seluruh fitur.
 
-## Fakta yang sudah ditelusuri
+## Terverifikasi dari berkas lokal
 
-- Rute fitur utama dipisahkan menjadi admin, guru, dan wali kelas.
-- Halaman detail guru tersedia dan menampilkan username tanpa password.
-- Penugasan guru memakai tingkat VII sampai XII pada formulir yang diperiksa.
-- Cetak rapor yang diperiksa menggunakan mPDF; ekspor leger memakai Laravel Excel.
-- Pemilihan periode tersimpan pada User, sementara form input nilai mengambil semester aktif.
-- `EnsureAcademicPeriodSelected` hanya meneruskan request pada kode yang diperiksa dan tidak tercantum sebagai alias middleware di `bootstrap/app.php`.
+- Empat role: super_admin, admin, guru, wali_kelas. Model User dan middleware memiliki helper/kategori; Super Admin mengelola akun admin.
+- Kategori Putra/Putri pada kelas/siswa/penugasan; guru/mapel bersama.
+- Cetak admin memakai tahun pilihan untuk memfilter semester; pergantian tahun mereset kelas/semester. Wali mengikuti tahun kelas pertama yang ditemukan sebagai kelas wali.
+- Nama Arabic dapat diedit dari Siswa admin dan Cetak Rapor wali, simpan blur/Enter; wali memakai pagination 10.
+- Pengaturan rapor dan pipeline mPDF/Excel tersedia. Logo privat, judul/subjudul, tanggal dan kepala sekolah dapat mengikuti kategori.
+- `EnsureAcademicPeriodSelected::handle` hanya meneruskan request dan tidak didaftarkan sebagai alias di `bootstrap/app.php`; jangan menganggap middleware itu memaksa semua pengguna memilih periode.
+- Versi terpasang: Laravel 12.49.0, Livewire 4.1.0, Flux 2.11.1, Fortify 1.34.0, Boost 2.10.3, PHPUnit 11.5.50. Platform check dependensi meminta PHP >=8.4 meski deklarasi proyek masih ^8.2.
 
-## Batas pemeriksaan
+## Temuan yang belum diperbaiki pada pekerjaan dokumentasi
 
-Ini dokumentasi awal berdasarkan penelusuran kode. Belum merupakan audit menyeluruh, uji seluruh halaman melalui browser, atau verifikasi skema database produksi.
+| Area | Bukti dan batas |
+| --- | --- |
+| Kehadiran/Catatan wali | `app/Livewire/WaliKelas/{Kehadiran,Catatan}/{Index,Form}.php` memuat pencarian semester `where('status', 'Aktif')`; migrasi/model memakai `is_active`. Perlu pengujian fitur dan pemeriksaan skema aktual sebelum perbaikan. |
+| Periode akademik | Pilihan akun, semester aktif, dan filter per halaman belum seragam; jangan klaim semua query memakai session periode. |
+| Banyak kelas wali | Cetak wali memilih `first()`; belum ada pemilih lintas tahun/kelas. Jangan menganggap seluruh kelas wali sudah terwakili. |
+| Instalasi database | Migrasi Maret menggunakan SQL MySQL dan konversi tingkat berisiko; setup SQLite otomatis tidak dijamin. |
+| Pengujian regresi | Tidak ditemukan `tests/`/`phpunit.xml` di repositori. PHPUnit tersedia; tes historis sementara bukan suite portabel. |
+| Cakupan akses | Belum audit menyeluruh lintas sekolah/role. Scope kategori admin tidak otomatis berlaku bagi Super Admin atau raw query. |
 
-Versi yang tercatat pada pemeriksaan sebelumnya: Laravel 12.49.0, Livewire 4.1.0, Flux 2.11.1, Fortify 1.34.0, Boost 2.10.3. Verifikasi ulang melalui Composer atau Boost sebelum mengandalkannya.
+## Riwayat verifikasi, bukan hasil tes hari ini
 
-## Setup Obsidian
+Menurut [[memory]]/percakapan: pengujian akses 22 tes/92 assertion, pengaturan cetak 9/58, tabel Nama Arabic + wali 8/28, filter semester 1/7 pernah lulus pada lingkungan lokal. Ini bukan klaim suite tersebut dijalankan ulang saat merapikan dokumentasi.
 
-Vault berada di root proyek. Dokumentasi memakai folder `docs` yang sudah ada, wikilink, properties, dan diagram Mermaid. Setup ini tidak menyediakan sinkronisasi otomatis antara kode dan catatan.
+Pengguna melaporkan hosting bisa diakses setelah sinkronisasi CSS ke Document Root terpisah. Tes mPDF sederhana CLI menghasilkan PDF; kasus cetak 404 ditelusuri pengguna ke semester tidak sesuai data. Hasil tersebut bukan bukti seluruh fitur/data produksi terverifikasi.
+
+Status push/pull terbaru yang dikonfirmasi: output hosting untuk `7ba581f` pernah dikirim. Panduan deploy untuk `d60b061` telah diberikan; keberhasilan penerapannya belum dikonfirmasi. Periksa Git hosting sebelum menyimpulkan versi produksi.
+
+## Pemeriksaan dokumentasi
+
+Pekerjaan 24 November menyelaraskan README, panduan AI, peta fitur/data, panduan pengembangan, serta catatan operasional. Hanya dokumen yang diubah. Tidak menjalankan migrasi, seeder, perubahan dependensi, atau deployment. Dokumen tetap harus diperbarui setelah perubahan kode berikutnya.

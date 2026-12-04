@@ -25,10 +25,11 @@ class Index extends Component
 
     public function mount(): void
     {
-        // Get active semester by default
-        $activeSemester = Semester::where('is_active', true)->first();
-        $this->semesterId = $activeSemester?->id;
-        $this->tahunAjaranId = $activeSemester?->tahun_ajaran_id;
+        $this->tahunAjaranId = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
+            ->where('is_active', true)->orderByDesc('tanggal_mulai')->orderByDesc('id')->value('id');
+        $this->semesterId = $this->tahunAjaranId
+            ? Semester::where('tahun_ajaran_id', $this->tahunAjaranId)->where('is_active', true)->value('id')
+            : null;
     }
 
     public function updatedTahunAjaranId(): void

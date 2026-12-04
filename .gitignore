@@ -59,6 +59,7 @@ Thumbs.db
 .env.test.local
 
 # AI
+/graphify-out/
 .qwen
 .cursor
 .kilo

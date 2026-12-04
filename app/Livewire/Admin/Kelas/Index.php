@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Kelas;
 
 use App\Models\KelasRapor;
+use App\Models\TahunAjaran;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,6 +22,14 @@ class Index extends Component
     public $kelasToDelete = null;
 
     protected $queryString = ['search', 'tahun_ajaran_filter', 'kategori_filter'];
+
+    public function mount(): void
+    {
+        if (! request()->has('tahun_ajaran_filter')) {
+            $this->tahun_ajaran_filter = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
+                ->where('is_active', true)->orderByDesc('tanggal_mulai')->orderByDesc('id')->value('id') ?? '';
+        }
+    }
 
     public function updatingSearch()
     {
