@@ -3,7 +3,7 @@ title: "Peta Fitur Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-11-24
+updated: 2026-12-05
 ---
 
 # Peta Fitur Rapor PPSR
@@ -35,7 +35,8 @@ Grup `/admin` menerima admin dan super_admin; `/super-admin/admins` hanya super_
 | Helper akses | `app/Models/User.php`, scope pada `SiswaRapor`, `KelasRapor`, `Semester`, `TahunAjaran` |
 | Kelola Admin | `app/Livewire/SuperAdmin/Admins/Index.php`; menu paling bawah sidebar |
 | Data siswa/guru/mapel/kelas/tahun | `app/Livewire/Admin/{Siswa,Guru,MataPelajaran,Kelas,TahunAjaran}/` |
-| Anggota kelas | `app/Livewire/Admin/Kelas/ManageSiswa.php` |
+| Anggota kelas | `app/Livewire/Admin/Kelas/ManageSiswa.php`, `app/Actions/EnrollStudentInClass.php` |
+| Kenaikan/kelulusan massal | `app/Livewire/Admin/Kelas/Promotion.php`, `app/Actions/PromoteClassStudents.php` |
 | Penugasan + pencarian guru/mapel | `app/Livewire/Admin/PenugasanGuru/` |
 | Input nilai | `app/Livewire/Guru/InputNilai/{Index,Form}.php` |
 | Kehadiran/catatan | `app/Livewire/WaliKelas/{Kehadiran,Catatan}/` |
@@ -59,3 +60,13 @@ Grup `/admin` menerima admin dan super_admin; `/super-admin/admins` hanya super_
 - PDF: route `admin.rapor.print`/`wali-kelas.rapor.print` memanggil `Preview::print`; cetak seluruh kelas memanggil `Index::printAllByClass`. Rapor menggunakan mPDF; konfigurasi `config/pdf.php`, F4 215×330 mm pada aksi cetak yang diperiksa.
 
 Jangan menganggap semua fitur wali sudah memilih periode dengan cara sama; lihat [[Catatan Pemeriksaan Rapor PPSR]].
+
+## Keanggotaan dan kenaikan kelas (5 Desember 2026)
+
+Siswa aktif boleh memiliki keanggotaan di tahun berbeda, tetapi penambahan manual dan aksi kenaikan menolak kelas kedua pada tahun yang sama. Riwayat tidak dihapus. Akses mengikuti sekolah dan kategori pada server.
+
+Buka Kelola Kelas → Kelola Siswa → Kenaikan / Kelulusan. Pilih semester Genap kelas asal, keputusan, siswa, dan (untuk Naik/Tinggal) tahun serta kelas tujuan. Naik menaikkan satu tingkat, Tinggal tetap pada tingkat yang sama; keduanya harus menuju tahun yang tanggal mulainya setelah tahun asal. Lulus hanya kelas akhir VI/IX/XII dan mengubah status siswa. Siswa yang sudah punya kelas tahun berikutnya tidak bisa diluluskan dari tahun lama.
+
+Satu kelompok diproses dalam transaksi, dengan penguncian siswa. Jika konflik/validasi gagal, seluruh kelompok dibatalkan. Keputusan siswa per semester tidak ditimpa, termasuk keputusan lama. Belum ada pembatalan keputusan lewat UI; koreksi keputusan yang sudah disimpan memerlukan peninjauan tersendiri. Fitur tidak memindahkan nilai atau menghapus kelas lama.
+
+Migrasi baru: `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php`. Harus dijalankan sebelum fitur digunakan. Database produksi tidak diubah selama implementasi lokal.

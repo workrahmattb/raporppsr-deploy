@@ -1,4 +1,12 @@
 <div>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">{{ $kelas->nama }} · {{ $kelas->kategori }}</h1>
+            <p class="text-gray-600">Tahun Ajaran {{ $kelas->tahunAjaran->tahun }}</p>
+        </div>
+        <a href="{{ route('admin.kelas.promotion', $kelas->id) }}" wire:navigate class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Kenaikan / Kelulusan</a>
+    </div>
+    <p class="mb-4 text-sm text-gray-600">Siswa aktif yang belum memiliki kelas pada tahun ajaran ini dapat ditambahkan. Keanggotaan pada tahun sebelumnya tetap tersimpan.</p>
     <!-- Script untuk close dropdown saat klik di luar -->
     <script>
         document.addEventListener('click', function(event) {

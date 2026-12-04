@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Kelas;
 
+use App\Actions\EnrollStudentInClass;
 use App\Models\KelasRapor;
 use App\Models\SiswaRapor;
 use Illuminate\Support\Facades\DB;
@@ -67,28 +68,7 @@ class ManageSiswa extends Component
     {
         $this->kelas = KelasRapor::findOrFail($this->kelasId);
         $this->validate();
-        SiswaRapor::where('kategori', $this->kelas->kategori)->where('sekolah_id', $this->kelas->tahunAjaran->sekolah_id)->findOrFail($this->siswaId);
-
-        // Check if siswa already in this kelas
-        $exists = DB::table('kelas_siswa')
-            ->where('kelas_id', $this->kelasId)
-            ->where('siswa_id', $this->siswaId)
-            ->exists();
-
-        if ($exists) {
-            $this->addError('siswaId', 'Siswa sudah ada di kelas ini');
-
-            return;
-        }
-
-        // Add siswa to kelas
-        DB::table('kelas_siswa')->insert([
-            'kelas_id' => $this->kelasId,
-            'siswa_id' => $this->siswaId,
-            'nomor_absen' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        app(EnrollStudentInClass::class)->handle((int) $this->siswaId, (int) $this->kelasId);
 
         session()->flash('message', 'Siswa berhasil ditambahkan ke kelas.');
 
@@ -143,15 +123,10 @@ class ManageSiswa extends Component
     public function getAvailableSiswasProperty()
     {
         $this->kelas = KelasRapor::findOrFail($this->kelasId);
-        // Get siswa IDs already in any kelas
-        $siswaIdsInAnyKelas = DB::table('kelas_siswa')
-            ->pluck('siswa_id')
-            ->toArray();
-
-        // Get available students with search
         $query = SiswaRapor::where('sekolah_id', auth()->user()->sekolah_id)
             ->where('kategori', $this->kelas->kategori)
-            ->whereNotIn('id', $siswaIdsInAnyKelas);
+            ->where('status', 'Aktif')
+            ->whereDoesntHave('kelas', fn ($query) => $query->where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id));
 
         // Apply search filter
         if ($this->searchSiswa) {

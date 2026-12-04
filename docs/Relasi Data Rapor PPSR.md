@@ -3,7 +3,7 @@ title: "Relasi Data Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-11-24
+updated: 2026-12-05
 ---
 
 # Relasi Data Rapor PPSR
@@ -24,7 +24,7 @@ Kembali ke [[Beranda Rapor PPSR]]. Ringkasan berdasarkan model/migrasi, bukan in
 | GuruMataPelajaran / `guru_mata_pelajaran` | guru + mapel + `tingkat` + `kategori`; pembeda unik penugasan |
 | Nilai / `nilais` | siswa, kelas, mapel, semester, guru |
 | NilaiSikap, Kehadiran, CatatanWaliKelas | siswa dan semester; periksa atribut model/migrasi untuk detail |
-| KenaikanKelas | relasi siswa dan semester; keberadaan model bukan bukti alur promosi lengkap |
+| KenaikanKelas / `kenaikan_kelas` | siswa + semester unik, keputusan Naik/Tinggal/Lulus, nama kelas tujuan, ID kelas asal/tujuan nullable |
 | RaporSetting / `rapor_settings` | pengaturan singleton, field Putra/Putri; bukan tabel terpisah per kategori |
 
 ## Kategori
@@ -48,3 +48,9 @@ Enam migrasi November menambahkan kategori kelas, pengaturan Putra, kategori pen
 Migrasi Maret `2026_03_15_000001_change_kelas_id_to_tingkat_in_guru_mata_pelajaran_table.php` memakai SQL MySQL, memilih foreign key tanpa filter kolom, dan mengganti ID kelas ke string tanpa memetakan tingkat. Hosting pernah memakai modifikasi manual. Jangan menjalankan ulang, menandai Ran manual, atau rollback tanpa pemeriksaan skema/data aktual dan backup. Instalasi SQLite dari seluruh migrasi tidak dijamin bekerja.
 
 Gunakan Boost `database-schema` sebelum perubahan skema dan `database-query` untuk baca data. Jangan menyimpan dump atau data siswa di dokumentasi.
+
+## Riwayat kenaikan kelas
+
+Keanggotaan `kelas_siswa` menyimpan kelas lintas tahun. Aksi `EnrollStudentInClass` mengunci siswa dan menolak kelas kedua pada tahun yang sama; belum ada constraint database yang menghitung tahun lewat relasi kelas. Semua jalur penambahan baru harus memakai aksi tersebut. Data ganda lama tidak dibersihkan otomatis.
+
+`PromoteClassStudents` menambahkan keanggotaan tujuan serta mencatat `kenaikan_kelas`; kelulusan mengubah status tanpa menghapus keanggotaan. Migrasi Desember memperluas enum keputusan dan menambah foreign key nullable `kelas_asal_id`/`kelas_tujuan_id`. Baris lama dipertahankan tanpa backfill tebakan. Rollback menolak bila sudah ada keputusan Lulus; penghapusan kolom riwayat juga bersifat kehilangan informasi, sehingga gunakan forward fix pada produksi.

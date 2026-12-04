@@ -32,6 +32,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Kelas
         Route::prefix('kelas')->name('kelas.')->group(function () {
+            Route::get('/{kelasId}/kenaikan', \App\Livewire\Admin\Kelas\Promotion::class)->name('promotion');
             Route::get('/', \App\Livewire\Admin\Kelas\Index::class)->name('index');
             Route::get('/create', \App\Livewire\Admin\Kelas\Create::class)->name('create');
             Route::get('/{id}/edit', \App\Livewire\Admin\Kelas\Edit::class)->name('edit');

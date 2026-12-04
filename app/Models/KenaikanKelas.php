@@ -16,6 +16,8 @@ class KenaikanKelas extends Model
         'semester_id',
         'keputusan',
         'naik_ke_kelas',
+        'kelas_asal_id',
+        'kelas_tujuan_id',
     ];
 
     // Relationships
