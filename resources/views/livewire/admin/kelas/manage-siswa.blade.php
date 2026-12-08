@@ -230,11 +230,14 @@
 
         <div class="flex flex-wrap items-center gap-3 border-b border-gray-200 px-6 py-4">
             <button type="button" wire:click="pilihHalamanIni" class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-800">Pilih semua di halaman ini</button>
+            @if(count($selectedSiswaIds) > 0)
             <button type="button" wire:click="$set('selectedSiswaIds', [])" class="text-sm text-gray-600 hover:underline">Kosongkan pilihan</button>
             <span class="text-sm text-gray-600">{{ count($selectedSiswaIds) }} siswa dipilih (termasuk halaman lain)</span>
             <button type="button" wire:click="confirmBulkDelete" @disabled(count($selectedSiswaIds) === 0) wire:loading.attr="disabled"
                 class="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700 disabled:opacity-50">Keluarkan yang dipilih</button>
+            @endif
         </div>
+        @if(count($selectedSiswaIds) > 0)
         <div class="border-b border-gray-200 px-6 py-4">
             <label for="kelas-pindah" class="mb-2 block text-sm font-medium text-gray-700">Pindah ke kelas lain</label>
             <div class="flex flex-wrap items-center gap-3">
@@ -251,6 +254,7 @@
             @error('kelasPindahId')<p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
             @error('siswaId')<p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
+        @endif
         @if(count($siswasDiKelas) > 0)
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
