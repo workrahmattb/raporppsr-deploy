@@ -54,7 +54,7 @@ Grup `/admin` menerima admin dan super_admin; `/super-admin/admins` hanya super_
 - Siswa admin: kolom orang tua pada tabel diganti input Nama Arabic; data orang tua tidak dihapus. Wali juga dapat mengedit Nama Arabic di Cetak Rapor, hanya untuk siswa kelasnya.
 - Input Nama Arabic disimpan ketika blur; Enter memanggil blur. Tidak ada tombol Simpan. Mendukung RTL, kosong menjadi null, maksimal 255 karakter. Indikator Tersimpan tersedia.
 - Cetak Rapor wali memakai pagination 10 dan nomor urut berlanjut. Cetak Semua mengambil seluruh kelas.
-- Cetak admin: tahun mengikuti semester aktif saat pertama dibuka; pilihan semester difilter tahun. Mengganti tahun mereset kelas, semester, dan halaman. Tahun memakai atribut `tahun`, bukan `nama`.
+- Cetak admin: tahun mengikuti tahun ajaran aktif sekolah saat pertama dibuka; semester awal dicari hanya pada tahun tersebut; pilihan semester difilter tahun. Mengganti tahun mereset kelas, semester, dan halaman. Tahun memakai atribut `tahun`, bukan `nama`.
 - Wali: kelas pertama yang cocok dengan relasi wali dipakai; tahun ditampilkan dari kelas, belum ada dropdown pemilihan lintas tahun/kelas. Semester Cetak Rapor dibatasi tahun kelas.
 - Pengaturan Putra/Putri: tanggal rapor dan kepala MTs/MA terpisah; penyesuaian teks hanya judul/subjudul, ditambah logo. Teks lain tetap format lama. Logo PNG/JPG privat di `storage/app/private/rapor-logos/`, dirender sebagai data URI, fallback `public/img/logo-ppsr.png`.
 - PDF: route `admin.rapor.print`/`wali-kelas.rapor.print` memanggil `Preview::print`; cetak seluruh kelas memanggil `Index::printAllByClass`. Rapor menggunakan mPDF; konfigurasi `config/pdf.php`, F4 215×330 mm pada aksi cetak yang diperiksa.
@@ -70,3 +70,15 @@ Buka Kelola Kelas → Kelola Siswa → Kenaikan / Kelulusan. Pilih semester Gena
 Satu kelompok diproses dalam transaksi, dengan penguncian siswa. Jika konflik/validasi gagal, seluruh kelompok dibatalkan. Keputusan siswa per semester tidak ditimpa, termasuk keputusan lama. Belum ada pembatalan keputusan lewat UI; koreksi keputusan yang sudah disimpan memerlukan peninjauan tersendiri. Fitur tidak memindahkan nilai atau menghapus kelas lama.
 
 Migrasi baru: `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php`. Harus dijalankan sebelum fitur digunakan. Database produksi tidak diubah selama implementasi lokal.
+
+## Keluarkan beberapa siswa dari kelas — 8 Desember 2026
+
+Kelola Siswa menyediakan checkbox per baris, Pilih semua di halaman ini, Kosongkan pilihan, penghitung lintas halaman, serta Keluarkan yang dipilih. Pilihan tetap tersimpan saat pagination. Dialog mengonfirmasi jumlah siswa dan kelas/tahun sebelum menghapus hanya baris `kelas_siswa` kelas tersebut. Data master siswa, nilai, keputusan kenaikan, dan keanggotaan kelas lain tidak dihapus. Akses rapor lama yang membutuhkan keanggotaan tersebut dapat terpengaruh; dialog menyebutkan dampak ini.
+
+ID kelas dan daftar siswa yang telah dikonfirmasi dikunci terhadap perubahan klien. Server memeriksa role, sekolah, kategori, dan keanggotaan pada konfirmasi serta sebelum penyimpanan transaksi. Pilihan yang kedaluwarsa atau berisi bukan anggota ditolak seluruhnya. Penghapusan satu siswa tetap tersedia melalui pemeriksaan yang sama. Tidak ada migrasi baru untuk fitur ini.
+
+## Pindah kelas paralel — 8 Desember 2026
+
+Di Kelola Siswa, gunakan checkbox yang sama, pilih kelas tujuan, lalu Pindahkan yang dipilih dan konfirmasi. Pilihan tujuan dibatasi kelas lain dengan sekolah, kategori, tingkat, dan tahun ajaran yang sama; beda tingkat/tahun menggunakan proses kenaikan.
+
+`app/Actions/TransferClassStudents.php` memeriksa ulang akses, keanggotaan dan status aktif, serta menolak siswa yang sudah memiliki keputusan kenaikan pada tahun asal. Seluruh kelompok diproses dalam transaksi dan penguncian siswa; konflik penempatan membatalkan seluruh kelompok. Keanggotaan asal diganti tujuan dengan nomor absen null. Nilai kelas asal pada semester tahun yang sama diubah kelas_id-nya ke tujuan tanpa mengubah angka atau guru pencatat. Kehadiran/sikap/catatan berbasis siswa+semester tetap, begitu pula keanggotaan/nilai tahun lain. Riwayat keputusan kenaikan tidak ditulis ulang. Fitur belum memiliki jurnal khusus perpindahan atau pembatalan lewat UI.

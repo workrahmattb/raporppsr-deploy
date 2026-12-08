@@ -294,3 +294,28 @@ if (!function_exists('toArabicNumerals')) {
 - 14 tes/67 assertion lulus pada SQLite in-memory di `/private/tmp/ClassProgressionTest.php` (bukan suite tersimpan repo). Cakupan: manual lintas tahun, duplikat tahun, kategori/sekolah, batch rollback, naik/tinggal/lulus, keputusan berulang/legacy, semester, akses rute, dan Preview tahun lama/baru beserta nilai/catatan. Migrasi Maret MySQL khusus diadaptasi hanya pada fixture tes; DDL MySQL baru belum diuji di server produksi.
 - Pint, cache Blade, route-list, build Vite berhasil. Aset baru `app-Ccr52e2E.css`; deployment nanti perlu sinkronisasi public/build ke Document Root domain terpisah. Belum commit/push/deploy dalam pekerjaan ini.
 - Graf Graphify lama tidak otomatis diperbarui dan belum mencakup fitur baru. Dokumentasi peta fitur/relasi diperbarui; kode dan migrasi menjadi rujukan utama.
+
+
+## Diagnosis hosting dan sinkronisasi dokumentasi — 5 Desember 2026
+
+- Tangkapan layar proses kenaikan kelas VII→VIII menunjukkan Livewire 500. Lampiran output hosting menunjukkan migrasi `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table` Pending dan PDO 42S22/1054 Unknown column kelas_asal_id pada INSERT. Penyebab terkonfirmasi: skema fitur baru belum dimigrasikan.
+- Diberikan instruksi backup database, artisan down, migrate --force --path ke migrasi tersebut, lalu optimize:clear/optimize/up hanya jika DONE. User berterima kasih; belum ada output DONE/Ran atau konfirmasi hasil proses ulang. Status penyelesaian produksi belum diverifikasi.
+- Atas permintaan user, README, Peta Fitur, Panduan Deploy, Catatan Pemeriksaan, dan memory diselaraskan; Relasi Data sudah mencakup kenaikan sebelumnya. Klaim tahun awal dari semester aktif pada Peta Fitur dikoreksi menjadi tahun ajaran aktif sekolah. AGENTS/CLAUDE tetap petunjuk kerja, tidak perlu diubah untuk setiap insiden.
+
+
+## Pilihan massal Kelola Siswa — 8 Desember 2026
+
+- User meminta multiple choice untuk menghapus siswa dari kelas. Ditambahkan `selectedSiswaIds`, checkbox, pilih semua halaman aktif, kosongkan pilihan, penghitung pilihan lintas halaman, dan tombol Keluarkan yang dipilih pada ManageSiswa. Dialog menyebut jumlah serta kelas/tahun dan dampak ke akses rapor lama.
+- Penghapusan hanya membership `kelas_siswa` pada kelas tujuan aksi, tidak menghapus master siswa, nilai, keputusan kenaikan, atau membership tahun lain. Daftar konfirmasi dan kelasId memakai Locked; validasi semua ID anggota pada konfirmasi dan saat transaksi. Siswa dikunci saat transaksi agar selaras dengan aksi pendaftaran/kenaikan. Pilihan stale/nonanggota membatalkan keseluruhan aksi. Tombol hapus tunggal memakai alur yang sama.
+- Tambahan pembatasan kelas ke sekolah akun termasuk Super Admin; query anggota memakai sekolah dan kategori. Pagination anggota kembali halaman pertama setelah penghapusan; pilihan yang dihapus dibersihkan. Dropdown siswa tersedia ikut terbarui.
+- Verifikasi lokal: 8 tes/39 assertion lulus di `/private/tmp/BulkClassRemovalTest.php`, bukan suite tersimpan repo. Mencakup multi-halaman, validasi, pembatalan, membership berubah, scope akses, lock daftar, serta preservasi data lain. Pint, view:cache, Vite build, diff-check berhasil. Aset baru `app-CXncEnrr.css`.
+- Tanpa migrasi atau perubahan dependensi. Perubahan masih lokal, belum commit/push/deploy oleh agen. Deploy membutuhkan salinan public/build ke Document Root terpisah bila aset ini diterbitkan. Peta fitur diperbarui; graf Graphify lama belum diperbarui.
+
+
+## Pindah kelas paralel — 8 Desember 2026
+
+- User meminta fitur pindah kelas. Ditambahkan dropdown kelasPindahId dan tombol Pindahkan yang dipilih pada ManageSiswa, menggunakan checkbox lintas halaman yang sama. Konfirmasi menyebut jumlah, kelas tujuan, dan nilai tahun ini ikut dikaitkan. Tujuan harus sekolah, kategori, tingkat, dan tahun yang sama (kelas paralel), serta bukan asal.
+- Aksi `TransferClassStudents` melakukan otorisasi/validasi ulang, lock siswa, hapus membership asal lalu gunakan EnrollStudentInClass untuk tujuan dalam satu transaksi. Batch rollback jika ada konflik/nonanggota/nonaktif. Nomor absen tujuan null. Siswa yang sudah punya keputusan kenaikan pada semester tahun asal ditolak agar keputusan tidak menjadi tak sesuai. Tidak ada jurnal perpindahan khusus atau undo UI.
+- Nilai siswa terpilih pada kelas asal dan semester tahun yang sama dipindahkan kelas_id-nya ke tujuan; angka, guru, kehadiran/catatan/sikap, dan data tahun lain dipertahankan. Tidak membuat/menghapus master siswa atau mengubah status.
+- Tes transfer 7/49 assertion dan regresi pengeluaran 8/39 assertion: total 15 tes/88 assertion lulus; tes sementara di /private/tmp/TransferClassStudentsTest.php dan BulkClassRemovalTest.php. Cakupan termasuk nilai lintas tahun, transaksi rollback, kategori/sekolah, guru ditolak, status, dan keputusan yang sudah diproses. Pint, view:cache, build, diff-check lulus.
+- Tanpa migrasi/dependensi baru. Build tetap app-CXncEnrr.css. Belum commit/push/deploy; dokumentasi peta fitur diperbarui. Graf Graphify belum diperbarui.

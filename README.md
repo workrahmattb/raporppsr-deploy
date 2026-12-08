@@ -1,6 +1,6 @@
 # Rapor PPSR — Rapor Pondok
 
-Aplikasi manajemen rapor madrasah berbasis Laravel 12 dan Livewire 4: data siswa/guru/kelas, penugasan guru, nilai, kehadiran, catatan wali kelas, PDF rapor berbahasa Arab, serta ekspor leger Excel. Data akademik dipisahkan menurut kategori Putra/Putri; guru dan mata pelajaran digunakan bersama dalam sekolah.
+Aplikasi manajemen rapor madrasah berbasis Laravel 12 dan Livewire 4: data siswa/guru/kelas, penugasan guru, nilai, kehadiran, catatan wali kelas, PDF rapor berbahasa Arab, serta ekspor leger Excel. Kenaikan kelas massal mendukung Naik, Tinggal, dan Lulus dengan riwayat keanggotaan lintas tahun. Data akademik dipisahkan menurut kategori Putra/Putri; guru dan mata pelajaran digunakan bersama dalam sekolah.
 
 Dokumentasi ditinjau terhadap kode pada **24 November 2026**. Ini bukan hasil audit menyeluruh atau pemeriksaan langsung database produksi.
 
@@ -59,3 +59,9 @@ composer run dev
 Gunakan pengujian yang relevan jika tersedia, Pint untuk PHP yang berubah, dan build untuk perubahan aset. PHPUnit terpasang, tetapi saat pemeriksaan ini belum ada folder `tests/` atau `phpunit.xml` di repositori. Tes sementara yang tercatat di memory tidak merupakan suite regresi yang bisa diasumsikan tersedia pada komputer lain.
 
 Tidak semua fitur memakai periode pada akun; lihat penjelasan per fitur dalam dokumentasi. Tidak ada jaminan bahwa semua daftar dipaginasi, semua query bebas N+1, atau seluruh otorisasi telah diaudit.
+
+## Keanggotaan dan kenaikan kelas
+
+Buka Kelola Kelas → Kelola Siswa → Kenaikan / Kelulusan. Siswa aktif boleh masuk kelas pada tahun berbeda, tetapi aksi penambahan menolak kelas kedua pada tahun yang sama. Naik/Tinggal menambahkan keanggotaan baru; Lulus mengubah status. Nilai, catatan, dan kelas lama tidak dipindahkan atau dihapus. Lihat peta fitur untuk aturan tingkat, kategori, dan semester.
+
+Fitur membutuhkan migrasi `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php`. Jika kode sudah diperbarui tetapi migrasi masih Pending, proses dapat gagal 500 karena kolom `kelas_asal_id` belum ada. Ikuti panduan deploy dan jangan menggunakan migrate:fresh.

@@ -42,3 +42,11 @@ Status push/pull terbaru yang dikonfirmasi: output hosting untuk `7ba581f` perna
 ## Pemeriksaan dokumentasi
 
 Pekerjaan 24 November menyelaraskan README, panduan AI, peta fitur/data, panduan pengembangan, serta catatan operasional. Hanya dokumen yang diubah. Tidak menjalankan migrasi, seeder, perubahan dependensi, atau deployment. Dokumen tetap harus diperbarui setelah perubahan kode berikutnya.
+
+
+## Pembaruan 5 Desember 2026
+
+- Nilai awal pilihan tahun pada Kelas/Tambah Kelas/Cetak Rapor mengikuti tahun aktif sekolah; Edit Kelas mempertahankan tahun data. Semester awal dicari di tahun itu. Riwayat tes lokal: 3 tes/12 assertion.
+- Keanggotaan lintas tahun dan halaman kenaikan/kelulusan telah dibuat. 14 tes/67 assertion SQLite in-memory lulus, termasuk histori Preview, rollback batch, konflik tahun, akses kategori/sekolah, dan preservasi keputusan lama. Tes sementara di `/private/tmp/ClassProgressionTest.php`; bukan suite repo.
+- Hosting menampilkan halaman kenaikan tetapi proses gagal 500. Output migrate:status menunjukkan migrasi Desember Pending; log menyebut kolom kelas_asal_id belum ada. Instruksi migrasi terarah setelah backup diberikan. User berterima kasih, tetapi belum mengirim output DONE/Ran atau hasil proses ulang; jangan menyatakan keberhasilan produksi telah diverifikasi.
+- Graphify di graphify-out dibuat sebelum fitur kenaikan; graf belum diperbarui. Folder hasil pemetaan diabaikan Git. Fakta kode terkini didahulukan bila graf berbeda.

@@ -339,3 +339,19 @@ Jangan menjalankan `git clean -fdx`, menghapus storage, mengimpor database lokal
 - [Laravel 12: deployment](https://laravel.com/docs/12.x/deployment)
 - [Laravel 12: migrations](https://laravel.com/docs/12.x/migrations)
 - [Laravel 12: encryption dan application key](https://laravel.com/docs/12.x/encryption)
+
+
+## Pembaruan kenaikan kelas — 5 Desember 2026
+
+Fitur Kenaikan / Kelulusan memerlukan migrasi `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php`, selain kode dan aset terbaru. Output hosting yang dikirim pengguna menunjukkan migrasi ini Pending; log mencatat `Unknown column 'kelas_asal_id' in 'INSERT INTO'`. Ini bukti kode dan skema belum sesuai, bukan error CSS.
+
+Setelah backup database hosting, maintenance, dan pemeriksaan migrasi, jalankan migrasi yang dituju:
+
+```bash
+php artisan down
+php artisan migrate --force --path=database/migrations/2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php
+```
+
+Hanya jika DONE, lanjutkan `php artisan optimize:clear`, `php artisan optimize`, dan `php artisan up`. Jika gagal, hentikan dan periksa error serta skema aktual; jangan rollback atau mengulang secara membabi buta karena DDL MySQL dapat tersimpan sebagian. Pastikan status Ran dan cek hasil penempatan sebelum mencoba proses kembali.
+
+Aset implementasi kenaikan adalah `app-Ccr52e2E.css` pada build saat dibuat; selalu ikuti manifest dari commit yang benar dan sinkronkan public/build ke Document Root terpisah bila aset berubah. Keberhasilan migrasi/perbaikan hosting belum dibuktikan dengan output DONE/Ran dalam percakapan ini.

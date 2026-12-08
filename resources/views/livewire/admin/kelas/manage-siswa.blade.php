@@ -212,6 +212,12 @@
         </div>
     </div>
 
+    @if(session()->has('message'))
+        <div role="status" class="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">{{ session('message') }}</div>
+    @endif
+    @error('selectedSiswaIds')<p role="alert" class="mb-4 text-sm text-red-600">{{ $message }}</p>@enderror
+    @error('selectedSiswaIds.*')<p role="alert" class="mb-4 text-sm text-red-600">{{ $message }}</p>@enderror
+
     <!-- Students List -->
     <div class="bg-white rounded-lg shadow-md overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200">
@@ -222,11 +228,35 @@
             </h2>
         </div>
 
+        <div class="flex flex-wrap items-center gap-3 border-b border-gray-200 px-6 py-4">
+            <button type="button" wire:click="pilihHalamanIni" class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-800">Pilih semua di halaman ini</button>
+            <button type="button" wire:click="$set('selectedSiswaIds', [])" class="text-sm text-gray-600 hover:underline">Kosongkan pilihan</button>
+            <span class="text-sm text-gray-600">{{ count($selectedSiswaIds) }} siswa dipilih (termasuk halaman lain)</span>
+            <button type="button" wire:click="confirmBulkDelete" @disabled(count($selectedSiswaIds) === 0) wire:loading.attr="disabled"
+                class="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700 disabled:opacity-50">Keluarkan yang dipilih</button>
+        </div>
+        <div class="border-b border-gray-200 px-6 py-4">
+            <label for="kelas-pindah" class="mb-2 block text-sm font-medium text-gray-700">Pindah ke kelas lain</label>
+            <div class="flex flex-wrap items-center gap-3">
+                <select id="kelas-pindah" wire:model.live="kelasPindahId" class="rounded-lg border border-gray-300 px-3 py-2">
+                    <option value="">Pilih kelas tujuan</option>
+                    @foreach($kelasPindahOptions as $option)<option value="{{ $option->id }}">{{ $option->nama }} · {{ $option->tingkat }} · {{ $option->kategori }}</option>@endforeach
+                </select>
+                <button type="button" wire:click="pindahkanSiswa"
+                    wire:confirm="Pindahkan {{ count($selectedSiswaIds) }} siswa ke {{ $kelasPindahOptions->firstWhere('id', $kelasPindahId)?->nama ?? 'kelas tujuan' }}? Nilai tahun ini ikut dikaitkan ke kelas tujuan tanpa mengubah angkanya."
+                    @disabled(count($selectedSiswaIds) === 0 || !$kelasPindahId) wire:loading.attr="disabled"
+                    class="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50">Pindahkan yang dipilih</button>
+            </div>
+            <p class="mt-2 text-sm text-gray-500">Kelas tujuan harus satu tingkat, tahun ajaran, dan kategori. Nomor absen di kelas tujuan dikosongkan. Untuk tahun berikutnya gunakan Kenaikan / Kelulusan.</p>
+            @error('kelasPindahId')<p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+            @error('siswaId')<p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
+        </div>
         @if(count($siswasDiKelas) > 0)
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">Pilih</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">No</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NISN</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
@@ -237,7 +267,8 @@
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         @foreach($siswasDiKelas as $index => $siswa)
-                            <tr class="hover:bg-gray-50">
+                            <tr class="hover:bg-gray-50" wire:key="anggota-{{ $siswa->id }}">
+                                <td class="px-6 py-4"><input type="checkbox" wire:model.live="selectedSiswaIds" value="{{ $siswa->id }}" aria-label="Pilih {{ $siswa->nama }}"></td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                     {{ $siswasDiKelas->firstItem() + $index }}
                                 </td>
@@ -334,16 +365,18 @@
 
     <!-- Delete Confirmation Modal -->
     @if($confirmingDeletion)
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
+        <div class="fixed inset-0 bg-gray-500/75 flex items-center justify-center z-50">
             <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Konfirmasi Hapus</h3>
-                <p class="text-gray-600 mb-6">Apakah Anda yakin ingin mengeluarkan siswa ini dari kelas?</p>
+                <p class="text-gray-600 mb-3">Keluarkan {{ count($siswaIdsToDelete) }} siswa dari {{ $kelas->nama }} ({{ $kelas->tahunAjaran->tahun }})?</p>
+                <p class="mb-6 text-sm text-gray-600">Data siswa, nilai, dan keanggotaan kelas lain tidak dihapus. Rapor yang membutuhkan keanggotaan kelas ini mungkin tidak dapat dibuka setelah siswa dikeluarkan.</p>
+                @error('selectedSiswaIds')<p role="alert" class="mb-4 text-sm text-red-600">{{ $message }}</p>@enderror
                 
                 <div class="flex justify-end space-x-3">
-                    <button wire:click="$set('confirmingDeletion', false)" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
+                    <button wire:click="cancelDelete" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
                         Batal
                     </button>
-                    <button wire:click="deleteSiswa" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
+                    <button wire:click="deleteSiswa" wire:loading.attr="disabled" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">
                         Hapus
                     </button>
                 </div>
