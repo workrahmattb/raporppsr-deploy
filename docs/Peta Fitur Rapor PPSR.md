@@ -98,3 +98,9 @@ Form Input Nilai memilih semester aktif hanya dari tahun ajaran kelas yang dibuk
 ## Lihat nilai semester tidak aktif — 10 Desember 2026
 
 Form Input Nilai Guru menyediakan dropdown semester dalam tahun ajaran kelas. Default tetap semester aktif; pilihan tidak aktif berlabel Lihat saja. Perubahan pilihan memuat ulang nilai kelas/mapel/semester dan mengosongkan draft sebelumnya. Semester tidak aktif ditampilkan sebagai teks tanpa input dan tanpa Simpan. Server memeriksa penugasan/tahun pada pembacaan; save juga mewajibkan is_active. Perilaku tanpa semester aktif saat membuka form tetap mengikuti redirect lama; tidak menambahkan pemilih tahun ajaran atau mengubah daftar kelas.
+
+## Filter periode di daftar Input Nilai Guru — 10 Desember 2026
+
+Pilihan Tahun Ajaran dan Semester kini berada di halaman daftar sebelum tombol aksi, bukan di dalam form. Default tahun aktif sekolah; semester aktif pada tahun itu diprioritaskan, atau semester tersedia terbaru untuk melihat arsip. Tahun pilihan memfilter kelas menurut penugasan guru yang saat ini tersimpan (tingkat/mapel/kategori); belum ada histori penugasan per tahun yang terpisah.
+
+Tombol Input Nilai muncul untuk tahun dan semester aktif, selain itu Lihat Nilai. Link membawa semesterId; form membaca periode tersebut, dan tautan kembali membawa tahun/semester agar pilihan tetap. Form menampilkan ringkasan periode dan mode baca, tanpa dropdown semester. Server juga melarang simpan pada tahun nonaktif meskipun flag semester lama masih aktif. Tahun/semester lintas sekolah atau tidak cocok dengan kelas ditolak. Membuka arsip dengan semester tidak aktif tetap diizinkan walaupun tidak ada semester aktif pada tahun lama; jika tahun kelas belum punya semester sama sekali, form mengarah ke daftar.

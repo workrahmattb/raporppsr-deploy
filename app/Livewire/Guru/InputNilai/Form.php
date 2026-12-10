@@ -34,7 +34,7 @@ class Form extends Component
         'nilaiData.*.nilai_keterampilan' => 'nullable|numeric|min:0|max:100',
     ];
 
-    public function mount($kelasId, $mataPelajaranId)
+    public function mount($kelasId, $mataPelajaranId, $semesterId = null)
     {
         $this->kelasId = $kelasId;
         $this->mataPelajaranId = $mataPelajaranId;
@@ -42,9 +42,11 @@ class Form extends Component
         $this->kelas = KelasRapor::findOrFail($kelasId);
         $this->mataPelajaran = MataPelajaran::findOrFail($mataPelajaranId);
 
-        // Get active semester
-        $this->semester = Semester::where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id)
-            ->where('is_active', true)->first();
+        $semesterId = $semesterId ?? request()->query('semesterId');
+        $semesterQuery = Semester::where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id);
+        $this->semester = $semesterId
+            ? $semesterQuery->findOrFail($semesterId)
+            : $semesterQuery->orderByDesc('is_active')->orderByDesc('tanggal_mulai')->orderByDesc('id')->first();
 
         // Validate that an active semester exists
         if (! $this->semester) {
@@ -147,7 +149,7 @@ class Form extends Component
 
         $semester = Semester::where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
             ->whereKey($this->semesterId)->first();
-        if (! $semester || ($forWriting && ! $semester->is_active)) {
+        if (! $semester || ($forWriting && (! $semester->is_active || ! $kelas->tahunAjaran->is_active))) {
             throw ValidationException::withMessages([
                 'semesterId' => 'Semester tidak sesuai tahun ajaran kelas atau sudah tidak aktif. Muat ulang halaman sebelum menyimpan nilai.',
             ]);
@@ -165,7 +167,7 @@ class Form extends Component
 
         return view('livewire.guru.input-nilai.form', [
             'semesters' => $semesters,
-            'canEdit' => (bool) $this->semester?->is_active,
+            'canEdit' => (bool) ($this->semester?->is_active && $kelas->tahunAjaran->is_active),
         ])->layout('layouts.app', ['title' => 'Input Nilai']);
     }
 }

@@ -2,7 +2,7 @@
     <!-- Header -->
     <div class="mb-6">
         <div class="flex items-center mb-4">
-            <a href="{{ route('guru.input-nilai.index') }}" wire:navigate class="text-gray-600 hover:text-gray-900 mr-4">
+            <a href="{{ route('guru.input-nilai.index', ['tahunAjaranId' => $kelas->tahun_ajaran_id, 'semesterId' => $semesterId]) }}" wire:navigate class="text-gray-600 hover:text-gray-900 mr-4">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
@@ -33,16 +33,6 @@
         </div>
     @endif
 
-    <div class="mb-6 rounded-lg bg-white p-4 shadow-md">
-        <label for="semester-nilai" class="mb-2 block text-sm font-medium text-gray-700">Semester · {{ $kelas->tahunAjaran->tahun }}</label>
-        <select id="semester-nilai" wire:model.live="semesterId" class="w-full rounded-lg border border-gray-300 px-3 py-2">
-            @foreach($semesters as $item)
-                <option value="{{ $item->id }}">{{ $item->nama }}{{ $item->is_active ? ' (Aktif — dapat diedit)' : ' (Lihat saja)' }}</option>
-            @endforeach
-        </select>
-        <p class="mt-2 text-sm text-gray-500">Mengganti semester memuat nilai tersimpan. Simpan perubahan semester aktif sebelum berpindah.</p>
-    </div>
-
     <!-- Info Card -->
     <div class="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div class="flex items-start">
@@ -50,7 +40,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
             <div class="text-sm text-blue-800">
-                <p class="font-semibold">Semester: {{ $semester->nama ?? 'Belum ada semester aktif' }}</p>
+                <p class="font-semibold">Tahun Ajaran: {{ $kelas->tahunAjaran->tahun }} · Semester: {{ $semester->nama ?? '-' }}</p>
                 @error('semesterId')
                     <p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -106,7 +96,7 @@
 
                 <!-- Actions -->
                 <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-between items-center">
-                    <a href="{{ route('guru.input-nilai.index') }}" wire:navigate class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
+                    <a href="{{ route('guru.input-nilai.index', ['tahunAjaranId' => $kelas->tahun_ajaran_id, 'semesterId' => $semesterId]) }}" wire:navigate class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
                         Batal
                     </a>
                     @if($canEdit)
