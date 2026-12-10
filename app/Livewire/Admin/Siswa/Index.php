@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Siswa;
 
 use App\Models\SiswaRapor;
+use App\Models\TahunAjaran;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -64,7 +65,10 @@ class Index extends Component
 
     public function render()
     {
+        $tahunAktif = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
+            ->where('is_active', true)->orderByDesc('tanggal_mulai')->orderByDesc('id')->first();
         $siswas = SiswaRapor::where('sekolah_id', auth()->user()->sekolah_id)
+            ->with(['kelas' => fn ($query) => $query->where('tahun_ajaran_id', $tahunAktif?->id)->orderBy('nama')])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('nama', 'like', '%'.$this->search.'%')
@@ -86,6 +90,7 @@ class Index extends Component
 
         return view('livewire.admin.siswa.index', [
             'siswas' => $siswas,
+            'tahunAktif' => $tahunAktif,
         ])->layout('layouts.app', ['title' => 'Kelola Siswa']);
     }
 }

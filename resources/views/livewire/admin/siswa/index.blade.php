@@ -55,7 +55,7 @@
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Siswa</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NISN/NIS</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kontak</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tempat & Tanggal Lahir</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Arabic</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -83,8 +83,8 @@
                             <div class="text-sm text-gray-500">{{ $siswa->nis ?? '-' }}</div>
                         </td>
                         <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">{{ $siswa->telepon ?? '-' }}</div>
-                            <div class="text-sm text-gray-500">{{ $siswa->email ?? '-' }}</div>
+                            <div class="text-sm text-gray-900">{{ $siswa->kelas->pluck('nama')->join(', ') ?: 'Belum masuk kelas' }}</div>
+                            <div class="text-sm text-gray-500">{{ $tahunAktif?->tahun ?? 'Belum ada tahun ajaran aktif' }}</div>
                         </td>
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">{{ $siswa->tempat_lahir ?? '-' }}</div>
