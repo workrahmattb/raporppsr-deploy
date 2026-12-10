@@ -90,3 +90,11 @@ Di Kelola Siswa, gunakan checkbox yang sama, pilih kelas tujuan, lalu Pindahkan 
 Pergantian tahun/kelas mereset semester dan draft Rapor/pagination atau menghitung ulang Leger. Preview/PDF satu siswa mencari membership pada tahun semester serta wali pemiliknya; link membawa kelasId. Cetak Semua membawa kelasId dan membaca semua anggota kelas tanpa batas pagination. Ekspor leger memuat ulang data dan otorisasi pada server. Nama Arabic/catatan tidak boleh menulis siswa kelas lain.
 
 Perubahan ini hanya pada Cetak Rapor, Preview/PDF, dan Leger wali, bukan formulir Kehadiran/Catatan terpisah yang masih memiliki temuan lama. Tidak ada migrasi tambahan. Tahun ajaran, semester, kelas baru, penempatan siswa dan wali harus sudah diisi admin untuk menampilkan data baru.
+
+## Semester Input Nilai Guru — 10 Desember 2026
+
+Form Input Nilai memilih semester aktif hanya dari tahun ajaran kelas yang dibuka. Saat load/simpan, semesterId diperiksa ulang terhadap tahun kelas dan status aktif; jika salah atau dinonaktifkan, simpan ditolak dengan pesan di form. Penugasan dan keanggotaan siswa tetap diperiksa seperti sebelumnya. Daftar kelas tetap mengikuti tahun aktif. Pembaruan mode lihat semester dijelaskan di bawah. Perbaikan ini tidak mengubah alur input atau navigasi lainnya dan tidak memerlukan migrasi.
+
+## Lihat nilai semester tidak aktif — 10 Desember 2026
+
+Form Input Nilai Guru menyediakan dropdown semester dalam tahun ajaran kelas. Default tetap semester aktif; pilihan tidak aktif berlabel Lihat saja. Perubahan pilihan memuat ulang nilai kelas/mapel/semester dan mengosongkan draft sebelumnya. Semester tidak aktif ditampilkan sebagai teks tanpa input dan tanpa Simpan. Server memeriksa penugasan/tahun pada pembacaan; save juga mewajibkan is_active. Perilaku tanpa semester aktif saat membuka form tetap mengikuti redirect lama; tidak menambahkan pemilih tahun ajaran atau mengubah daftar kelas.

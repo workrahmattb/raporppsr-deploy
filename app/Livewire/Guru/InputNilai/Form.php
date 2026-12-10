@@ -7,6 +7,7 @@ use App\Models\MataPelajaran;
 use App\Models\Nilai;
 use App\Models\Semester;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -42,11 +43,12 @@ class Form extends Component
         $this->mataPelajaran = MataPelajaran::findOrFail($mataPelajaranId);
 
         // Get active semester
-        $this->semester = Semester::where('is_active', true)->first();
+        $this->semester = Semester::where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id)
+            ->where('is_active', true)->first();
 
         // Validate that an active semester exists
         if (! $this->semester) {
-            session()->flash('error', 'Tidak ada semester aktif. Silakan hubungi admin untuk mengaktifkan semester.');
+            session()->flash('error', 'Tidak ada semester aktif pada tahun ajaran kelas ini. Silakan hubungi admin untuk mengaktifkan semester.');
 
             return redirect()->route('guru.input-nilai.index');
         }
@@ -56,9 +58,17 @@ class Form extends Component
         $this->loadNilaiData();
     }
 
+    public function updatedSemesterId(): void
+    {
+        $this->resetValidation();
+        $this->nilaiData = [];
+        $this->loadNilaiData();
+    }
+
     public function loadNilaiData()
     {
         $this->authorizeAssignment();
+        $this->nilaiData = [];
         // Get all students in this class via kelas_siswa pivot
         $siswas = DB::table('kelas_siswa')
             ->join('siswas_rapor', 'kelas_siswa.siswa_id', '=', 'siswas_rapor.id')
@@ -87,7 +97,7 @@ class Form extends Component
 
     public function save()
     {
-        $this->authorizeAssignment();
+        $this->authorizeAssignment(forWriting: true);
         $this->validate();
 
         $studentCount = DB::table('kelas_siswa')
@@ -121,7 +131,7 @@ class Form extends Component
         $this->loadNilaiData(); // Reload to show saved data
     }
 
-    protected function authorizeAssignment(): void
+    protected function authorizeAssignment(bool $forWriting = false): void
     {
         $kelas = KelasRapor::whereHas('tahunAjaran', function ($query): void {
             $query->where('sekolah_id', auth()->user()->sekolah_id);
@@ -134,10 +144,28 @@ class Form extends Component
             ->where('tingkat', $kelas->tingkat)
             ->where('kategori', $kelas->kategori)
             ->exists(), 403, 'Anda tidak ditugaskan mengajar mata pelajaran pada kategori kelas ini.');
+
+        $semester = Semester::where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->whereKey($this->semesterId)->first();
+        if (! $semester || ($forWriting && ! $semester->is_active)) {
+            throw ValidationException::withMessages([
+                'semesterId' => 'Semester tidak sesuai tahun ajaran kelas atau sudah tidak aktif. Muat ulang halaman sebelum menyimpan nilai.',
+            ]);
+        }
+        $this->kelas = $kelas;
+        $this->semester = $semester;
     }
 
     public function render()
     {
-        return view('livewire.guru.input-nilai.form')->layout('layouts.app', ['title' => 'Input Nilai']);
+        $kelas = KelasRapor::whereHas('tahunAjaran', fn ($query) => $query->where('sekolah_id', auth()->user()->sekolah_id))
+            ->findOrFail($this->kelasId);
+        $semesters = Semester::where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->orderBy('tanggal_mulai')->orderBy('id')->get();
+        $this->semester = $semesters->firstWhere('id', (int) $this->semesterId);
+
+        return view('livewire.guru.input-nilai.form', [
+            'semesters' => $semesters,
+            'canEdit' => (bool) $this->semester?->is_active,
+        ])->layout('layouts.app', ['title' => 'Input Nilai']);
     }
 }

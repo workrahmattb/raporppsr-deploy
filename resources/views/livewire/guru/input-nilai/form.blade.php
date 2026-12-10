@@ -33,6 +33,16 @@
         </div>
     @endif
 
+    <div class="mb-6 rounded-lg bg-white p-4 shadow-md">
+        <label for="semester-nilai" class="mb-2 block text-sm font-medium text-gray-700">Semester · {{ $kelas->tahunAjaran->tahun }}</label>
+        <select id="semester-nilai" wire:model.live="semesterId" class="w-full rounded-lg border border-gray-300 px-3 py-2">
+            @foreach($semesters as $item)
+                <option value="{{ $item->id }}">{{ $item->nama }}{{ $item->is_active ? ' (Aktif — dapat diedit)' : ' (Lihat saja)' }}</option>
+            @endforeach
+        </select>
+        <p class="mt-2 text-sm text-gray-500">Mengganti semester memuat nilai tersimpan. Simpan perubahan semester aktif sebelum berpindah.</p>
+    </div>
+
     <!-- Info Card -->
     <div class="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div class="flex items-start">
@@ -41,7 +51,14 @@
             </svg>
             <div class="text-sm text-blue-800">
                 <p class="font-semibold">Semester: {{ $semester->nama ?? 'Belum ada semester aktif' }}</p>
-                <p class="mt-1">Nilai harus antara 0-100. Kosongkan jika belum ada nilai.</p>
+                @error('semesterId')
+                    <p role="alert" class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+                @if($canEdit)
+                    <p class="mt-1">Nilai harus antara 0-100. Kosongkan jika belum ada nilai.</p>
+                @else
+                    <p class="mt-1">Mode lihat saja. Nilai semester tidak aktif tidak dapat diubah atau disimpan.</p>
+                @endif
             </div>
         </div>
     </div>
@@ -61,7 +78,7 @@
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
                             @foreach($nilaiData as $siswaId => $data)
-                                <tr class="hover:bg-gray-50">
+                                <tr class="hover:bg-gray-50" wire:key="nilai-{{ $semesterId }}-{{ $siswaId }}">
                                     <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                                         {{ $loop->iteration }}
                                     </td>
@@ -69,13 +86,17 @@
                                         <div class="text-sm font-medium text-gray-900">{{ $data['nama'] }}</div>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <input wire:model="nilaiData.{{ $siswaId }}.nilai_pengetahuan" 
-                                               type="number" 
-                                               min="0" 
-                                               max="100" 
+                                        @if($canEdit)
+                                        <input wire:model="nilaiData.{{ $siswaId }}.nilai_pengetahuan"
+                                               type="number"
+                                               min="0"
+                                               max="100"
                                                step="0.01"
                                                placeholder="0-100"
                                                class="w-full px-2 py-1 text-center border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('nilaiData.'.$siswaId.'.nilai_pengetahuan') border-red-500 @enderror">
+                                        @else
+                                            <span class="block text-center text-sm text-gray-900">{{ $data['nilai_pengetahuan'] !== '' && $data['nilai_pengetahuan'] !== null ? $data['nilai_pengetahuan'] : '-' }}</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -88,12 +109,14 @@
                     <a href="{{ route('guru.input-nilai.index') }}" wire:navigate class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
                         Batal
                     </a>
+                    @if($canEdit)
                     <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                         </svg>
                         Simpan Nilai
                     </button>
+                    @endif
                 </div>
             @else
                 <div class="px-6 py-12 text-center text-gray-500">
