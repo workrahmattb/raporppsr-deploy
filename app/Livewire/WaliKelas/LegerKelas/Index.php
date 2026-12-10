@@ -2,8 +2,8 @@
 
 namespace App\Livewire\WaliKelas\LegerKelas;
 
+use App\Concerns\SelectsHomeroomClass;
 use App\Exports\LegerKelasExport;
-use App\Models\KelasRapor;
 use App\Models\Nilai;
 use App\Models\Semester;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +12,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Index extends Component
 {
+    use SelectsHomeroomClass;
+
     public $semesterId;
 
     public $kelas;
@@ -26,34 +28,30 @@ class Index extends Component
 
     public $rankings = [];
 
-    public function mount()
+    public function mount(): void
     {
-        // Get kelas where current user is wali kelas
-        $this->kelas = KelasRapor::whereHas('waliKelas', function ($query) {
-            $query->where('user_id', auth()->id());
-        })->with('tahunAjaran')->first();
+        $this->initializeKelasWali();
+        $this->loadLegerData();
+    }
 
-        if (! $this->kelas) {
-            session()->flash('error', 'Anda tidak ditugaskan sebagai wali kelas.');
+    public function updatedTahunAjaranId(): void
+    {
+        $this->pilihKelasWaliPertama();
+        $this->loadLegerData();
+    }
 
-            return;
-        }
-
-        // Get active semester or specific semester if ID is set
-        if ($this->semesterId) {
-            $this->semester = Semester::find($this->semesterId);
-        } else {
-            $this->semester = Semester::where('is_active', true)->first();
-            $this->semesterId = $this->semester->id ?? null;
-        }
-
-        if ($this->kelas && $this->semesterId) {
-            $this->loadLegerData();
-        }
+    public function updatedKelasId(): void
+    {
+        $this->pilihSemesterKelasWali();
+        $this->loadLegerData();
     }
 
     public function loadLegerData()
     {
+        $this->kelas = $this->kelasWali();
+        $this->semester = $this->kelas && $this->semesterId
+            ? Semester::where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id)->findOrFail($this->semesterId)
+            : null;
         if (! $this->kelas || ! $this->semesterId) {
             $this->legerData = [];
             $this->mataPelajarans = [];
@@ -82,6 +80,9 @@ class Index extends Component
         $siswas = DB::table('kelas_siswa')
             ->join('siswas_rapor', 'kelas_siswa.siswa_id', '=', 'siswas_rapor.id')
             ->where('kelas_siswa.kelas_id', $this->kelas->id)
+            ->where('siswas_rapor.sekolah_id', auth()->user()->sekolah_id)
+            ->where('siswas_rapor.kategori', $this->kelas->kategori)
+            ->whereNull('siswas_rapor.deleted_at')
             ->select('siswas_rapor.*', 'kelas_siswa.nomor_absen')
             ->orderBy('siswas_rapor.nama')
             ->get();
@@ -168,12 +169,12 @@ class Index extends Component
 
     public function updatedSemesterId()
     {
-        $this->semester = Semester::find($this->semesterId);
         $this->loadLegerData();
     }
 
     public function export()
     {
+        $this->loadLegerData();
         if (! $this->kelas || ! $this->semesterId) {
             session()->flash('error', 'Data tidak lengkap untuk export.');
 
@@ -197,9 +198,11 @@ class Index extends Component
 
     public function render()
     {
-        $semesters = Semester::orderBy('tahun_ajaran_id', 'desc')->orderBy('nama')->get();
+        $this->kelas = $this->kelasWali();
+        $semesters = Semester::where('tahun_ajaran_id', $this->kelas?->tahun_ajaran_id)->orderBy('nama')->get();
 
         return view('livewire.wali-kelas.leger-kelas.index', [
+            ...$this->filterKelasWali(),
             'semesters' => $semesters,
         ])->layout('layouts.app', ['title' => 'Leger Kelas']);
     }

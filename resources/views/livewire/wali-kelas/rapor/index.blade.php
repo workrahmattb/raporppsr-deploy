@@ -5,6 +5,8 @@
         <p class="text-gray-600 mt-1">Preview dan cetak rapor siswa</p>
     </div>
 
+    <x-homeroom-filters :tahun-ajarans="$tahunAjarans" :kelas-options="$kelasOptions" :tahun-ajaran-id="$tahunAjaranId" />
+
     <!-- Kelas Info -->
     @if($kelas)
         <div class="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -24,7 +26,7 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="flex-1">
                     <label for="semester" class="block text-sm font-medium text-gray-700 mb-2">Pilih Semester</label>
-                    <select wire:model.live="semesterId" id="semester" class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <select wire:model.live="semesterId" wire:key="semester-wali-{{ $kelasId }}" id="semester" class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                         <option value="">-- Pilih Semester --</option>
                         @foreach($semesters as $sem)
                             <option value="{{ $sem->id }}">{{ $sem->nama_lengkap }}</option>
@@ -33,7 +35,7 @@
                 </div>
                 @if($semesterId && count($siswas) > 0)
                     <div class="flex items-end">
-                        <a href="{{ route('wali-kelas.rapor.print-all-class', ['semesterId' => $semesterId]) }}" 
+                        <a href="{{ route('wali-kelas.rapor.print-all-class', ['semesterId' => $semesterId, 'kelasId' => $kelasId]) }}"
                            class="inline-flex items-center px-4 py-2 bg-[#006025] text-white rounded-lg hover:bg-[#004d1c] transition">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
@@ -86,8 +88,8 @@
                                     @enderror
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-500 relative">
-                                    <textarea 
-                                        wire:model.live.debounce.1000ms="catatan.{{ $siswa->id }}" 
+                                    <textarea
+                                        wire:model.live.debounce.1000ms="catatan.{{ $siswa->id }}"
                                         class="w-full border-gray-300 rounded-lg shadow-sm focus:border-[#006025] focus:ring focus:ring-[#006025] focus:ring-opacity-50 text-sm transition"
                                         rows="3"
                                         placeholder="Tulis catatan perkembangan siswa..."
@@ -98,7 +100,7 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('wali-kelas.rapor.preview', ['siswaId' => $siswa->id, 'semesterId' => $semesterId]) }}" 
+                                        <a href="{{ route('wali-kelas.rapor.preview', ['siswaId' => $siswa->id, 'semesterId' => $semesterId, 'kelasId' => $kelasId]) }}"
                                            wire:navigate
                                            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -107,8 +109,8 @@
                                             </svg>
                                             Preview
                                         </a>
-                                        
-                                        <a href="{{ route('wali-kelas.rapor.print', ['siswaId' => $siswa->id, 'semesterId' => $semesterId]) }}" 
+
+                                        <a href="{{ route('wali-kelas.rapor.print', ['siswaId' => $siswa->id, 'semesterId' => $semesterId, 'kelasId' => $kelasId]) }}"
                                            target="_blank"
                                            class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,7 +148,7 @@
             <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
             </svg>
-            <p class="mt-2">Anda belum ditugaskan sebagai wali kelas</p>
+            <p class="mt-2">Belum ada kelas yang dipilih pada tahun ajaran ini</p>
             <p class="text-sm text-gray-400 mt-1">Hubungi admin untuk assign sebagai wali kelas</p>
         </div>
     @endif

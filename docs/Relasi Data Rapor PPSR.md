@@ -37,7 +37,7 @@ Scope admin biasa di model membatasi sekolah/kategori. Super Admin melewati scop
 
 - `tahun_ajarans.tahun` adalah label tahun (bukan `nama`). `Semester::nama_lengkap` menggabungkan tahun dan nama semester.
 - `users.session_tahun_ajaran_id`/`session_semester_id` tersedia melalui `SelectAcademicPeriod` dan helper User. Jangan menganggap semua fitur membaca kedua field ini.
-- Input nilai memilih semester `is_active`; daftar kelas guru mengikuti tahun aktif. Cetak admin menggunakan filter tahun/semester tersendiri. Cetak wali mengikuti tahun kelas wali.
+- Input nilai memilih semester `is_active`; daftar kelas guru mengikuti tahun aktif. Cetak admin menggunakan filter tahun/semester tersendiri. Cetak Rapor/Leger wali kini memiliki pemilih tahun dan kelas yang diwalikan, default tahun aktif sekolah; semester dibatasi tahun kelas (perbaikan 10 Desember 2026).
 - Preview admin mencari siswa, semester, kemudian kelas siswa pada tahun semester. Jika tidak cocok, `firstOrFail` dapat menghasilkan 404 sebelum mPDF dipanggil. Pilih semester yang sesuai data kelas; jangan menghilangkan pembatasan ini untuk menyembunyikan masalah.
 - Konsistensi antara tahun aktif, semester aktif, dan pilihan per halaman belum diaudit menyeluruh. Temuan query lama pada fitur kehadiran/catatan dicatat terpisah.
 

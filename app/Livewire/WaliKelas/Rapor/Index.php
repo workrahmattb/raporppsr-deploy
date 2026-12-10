@@ -2,8 +2,8 @@
 
 namespace App\Livewire\WaliKelas\Rapor;
 
+use App\Concerns\SelectsHomeroomClass;
 use App\Models\CatatanWaliKelas;
-use App\Models\KelasRapor;
 use App\Models\Semester;
 use App\Models\SiswaRapor;
 use Illuminate\View\View;
@@ -12,6 +12,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use SelectsHomeroomClass;
     use WithPagination;
 
     public $semesterId;
@@ -27,15 +28,6 @@ class Index extends Component
 
     public $catatan = [];
 
-    protected function kelasWali(): ?KelasRapor
-    {
-        return KelasRapor::whereHas('waliKelas', function ($query): void {
-            $query->where('user_id', auth()->id());
-        })->whereHas('tahunAjaran', function ($query): void {
-            $query->where('sekolah_id', auth()->user()->sekolah_id);
-        })->with('tahunAjaran')->first();
-    }
-
     protected function siswaWali(int $siswaId): SiswaRapor
     {
         $kelas = $this->kelasWali();
@@ -49,12 +41,19 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->kelas = $this->kelasWali();
-        if ($this->kelas) {
-            $this->semester = Semester::where('tahun_ajaran_id', $this->kelas->tahun_ajaran_id)
-                ->where('is_active', true)->first();
-            $this->semesterId = $this->semester?->id;
-        }
+        $this->initializeKelasWali();
+    }
+
+    public function updatedTahunAjaranId(): void
+    {
+        $this->pilihKelasWaliPertama();
+        $this->updatedSemesterId();
+    }
+
+    public function updatedKelasId(): void
+    {
+        $this->pilihSemesterKelasWali();
+        $this->updatedSemesterId();
     }
 
     public function updatedSemesterId(): void
@@ -94,25 +93,24 @@ class Index extends Component
         // Get semesterId from query string
         $semesterId = request()->query('semesterId');
 
-        // Load kelas if not already loaded
-        $kelas = KelasRapor::whereHas('waliKelas', function ($query) {
-            $query->where('user_id', auth()->id());
-        })->with('tahunAjaran')->first();
-
-        if (! $kelas || ! $semesterId) {
-            abort(400, 'Pilih kelas dan semester terlebih dahulu');
-        }
-
-        // Verify this user is indeed the wali kelas for this class
-        $guru = \App\Models\GuruRapor::where('user_id', auth()->id())->first();
-        if (! $guru || $kelas->wali_kelas_id != $guru->id) {
-            abort(403, 'Anda bukan wali kelas kelas ini');
+        $semester = Semester::with('tahunAjaran')->findOrFail($semesterId);
+        $kelasQuery = $this->kelasWaliQuery()->where('tahun_ajaran_id', $semester->tahun_ajaran_id);
+        $kelasId = request()->query('kelasId');
+        if ($kelasId) {
+            $kelas = $kelasQuery->findOrFail($kelasId);
+        } else {
+            $kelasOptions = $kelasQuery->get();
+            abort_unless($kelasOptions->count() === 1, 400, 'Pilih kelas yang akan dicetak.');
+            $kelas = $kelasOptions->first();
         }
 
         // Get all students in the selected class
         $siswas = \DB::table('kelas_siswa')
             ->join('siswas_rapor', 'kelas_siswa.siswa_id', '=', 'siswas_rapor.id')
             ->where('kelas_siswa.kelas_id', $kelas->id)
+            ->where('siswas_rapor.sekolah_id', auth()->user()->sekolah_id)
+            ->where('siswas_rapor.kategori', $kelas->kategori)
+            ->whereNull('siswas_rapor.deleted_at')
             ->orderBy('kelas_siswa.nomor_absen')
             ->get();
 
@@ -126,7 +124,7 @@ class Index extends Component
         // Prepare data for all students
         $allRaporData = [];
         foreach ($siswas as $siswa) {
-            $nilais = \App\Models\Nilai::where('siswa_id', $siswa->id)
+            $nilais = \App\Models\Nilai::where('siswa_id', $siswa->id)->where('kelas_id', $kelas->id)
                 ->where('semester_id', $semesterId)
                 ->with('mataPelajaran')
                 ->get();
@@ -181,6 +179,8 @@ class Index extends Component
         $siswas = SiswaRapor::query()
             ->join('kelas_siswa', 'siswas_rapor.id', '=', 'kelas_siswa.siswa_id')
             ->where('kelas_siswa.kelas_id', $this->kelas?->id)
+            ->where('siswas_rapor.sekolah_id', auth()->user()->sekolah_id)
+            ->where('siswas_rapor.kategori', $this->kelas?->kategori)
             ->when(! $this->semesterId, fn ($query) => $query->whereRaw('1 = 0'))
             ->select('siswas_rapor.*', 'kelas_siswa.nomor_absen')
             ->orderBy('kelas_siswa.nomor_absen')->orderBy('siswas_rapor.nama')->orderBy('siswas_rapor.id')
@@ -198,6 +198,7 @@ class Index extends Component
         }
 
         return view('livewire.wali-kelas.rapor.index', [
+            ...$this->filterKelasWali(),
             'semesters' => $semesters,
             'siswas' => $siswas,
         ])->layout('layouts.app', ['title' => 'Cetak Rapor']);

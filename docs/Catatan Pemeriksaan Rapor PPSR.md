@@ -26,7 +26,7 @@ Kembali ke [[Beranda Rapor PPSR]]. Ditinjau 24 November 2026; penelusuran kode/d
 | --- | --- |
 | Kehadiran/Catatan wali | `app/Livewire/WaliKelas/{Kehadiran,Catatan}/{Index,Form}.php` memuat pencarian semester `where('status', 'Aktif')`; migrasi/model memakai `is_active`. Perlu pengujian fitur dan pemeriksaan skema aktual sebelum perbaikan. |
 | Periode akademik | Pilihan akun, semester aktif, dan filter per halaman belum seragam; jangan klaim semua query memakai session periode. |
-| Banyak kelas wali | Cetak wali memilih `first()`; belum ada pemilih lintas tahun/kelas. Jangan menganggap seluruh kelas wali sudah terwakili. |
+| Banyak kelas wali | Diperbaiki pada Cetak Rapor/Leger 10 Desember: pemilih tahun dan kelas milik wali, default tahun aktif. Modul wali lain belum ditinjau ulang. |
 | Instalasi database | Migrasi Maret menggunakan SQL MySQL dan konversi tingkat berisiko; setup SQLite otomatis tidak dijamin. |
 | Pengujian regresi | Tidak ditemukan `tests/`/`phpunit.xml` di repositori. PHPUnit tersedia; tes historis sementara bukan suite portabel. |
 | Cakupan akses | Belum audit menyeluruh lintas sekolah/role. Scope kategori admin tidak otomatis berlaku bagi Super Admin atau raw query. |
@@ -50,3 +50,9 @@ Pekerjaan 24 November menyelaraskan README, panduan AI, peta fitur/data, panduan
 - Keanggotaan lintas tahun dan halaman kenaikan/kelulusan telah dibuat. 14 tes/67 assertion SQLite in-memory lulus, termasuk histori Preview, rollback batch, konflik tahun, akses kategori/sekolah, dan preservasi keputusan lama. Tes sementara di `/private/tmp/ClassProgressionTest.php`; bukan suite repo.
 - Hosting menampilkan halaman kenaikan tetapi proses gagal 500. Output migrate:status menunjukkan migrasi Desember Pending; log menyebut kolom kelas_asal_id belum ada. Instruksi migrasi terarah setelah backup diberikan. User berterima kasih, tetapi belum mengirim output DONE/Ran atau hasil proses ulang; jangan menyatakan keberhasilan produksi telah diverifikasi.
 - Graphify di graphify-out dibuat sebelum fitur kenaikan; graf belum diperbarui. Folder hasil pemetaan diabaikan Git. Fakta kode terkini didahulukan bila graf berbeda.
+
+## Pemeriksaan periode wali — 10 Desember 2026
+
+Penyebab kode yang ditemukan: Rapor/Leger mengambil kelas wali pertama tanpa tahun, Leger mengambil semester aktif global, dan Preview wali mengambil pivot kelas pertama. Diperbaiki dengan pemilihan tahun/kelas dan validasi konteks semester pada halaman, PDF serta export. Status penugasan/data hosting pengguna belum diperiksa langsung.
+
+10 tes/47 assertion lulus dalam SQLite in-memory (`/private/tmp/HomeroomAcademicYearTest.php`, tes sementara): default tahun baru, beralih tahun/kelas, nilai 81 tahun lama versus 92 tahun baru, reset draft/pagination, belum ditugaskan, semester tidak cocok, kelas milik wali lain, Preview, Cetak Semua lebih dari satu halaman (renderer PDF dimock), dan export data terpilih (Excel fake). Ini memeriksa data/alur, bukan tampilan visual PDF/XLSX penuh. Pint, kompilasi Blade, build lulus. Build tetap app-CXncEnrr.css pada pemeriksaan ini.

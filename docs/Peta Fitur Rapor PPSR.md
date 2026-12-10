@@ -55,7 +55,7 @@ Grup `/admin` menerima admin dan super_admin; `/super-admin/admins` hanya super_
 - Input Nama Arabic disimpan ketika blur; Enter memanggil blur. Tidak ada tombol Simpan. Mendukung RTL, kosong menjadi null, maksimal 255 karakter. Indikator Tersimpan tersedia.
 - Cetak Rapor wali memakai pagination 10 dan nomor urut berlanjut. Cetak Semua mengambil seluruh kelas.
 - Cetak admin: tahun mengikuti tahun ajaran aktif sekolah saat pertama dibuka; semester awal dicari hanya pada tahun tersebut; pilihan semester difilter tahun. Mengganti tahun mereset kelas, semester, dan halaman. Tahun memakai atribut `tahun`, bukan `nama`.
-- Wali: kelas pertama yang cocok dengan relasi wali dipakai; tahun ditampilkan dari kelas, belum ada dropdown pemilihan lintas tahun/kelas. Semester Cetak Rapor dibatasi tahun kelas.
+- Wali (Cetak Rapor/Leger): pemilih Tahun Ajaran dan Kelas, default tahun aktif sekolah. Kelas hanya yang diwalikan akun tersebut pada tahun pilihan; semester dibatasi tahun kelas. Bila belum ada penugasan tahun aktif, halaman menjelaskan bahwa admin perlu menetapkan wali. Tahun lama tetap bisa dipilih.
 - Pengaturan Putra/Putri: tanggal rapor dan kepala MTs/MA terpisah; penyesuaian teks hanya judul/subjudul, ditambah logo. Teks lain tetap format lama. Logo PNG/JPG privat di `storage/app/private/rapor-logos/`, dirender sebagai data URI, fallback `public/img/logo-ppsr.png`.
 - PDF: route `admin.rapor.print`/`wali-kelas.rapor.print` memanggil `Preview::print`; cetak seluruh kelas memanggil `Index::printAllByClass`. Rapor menggunakan mPDF; konfigurasi `config/pdf.php`, F4 215×330 mm pada aksi cetak yang diperiksa.
 
@@ -82,3 +82,11 @@ ID kelas dan daftar siswa yang telah dikonfirmasi dikunci terhadap perubahan kli
 Di Kelola Siswa, gunakan checkbox yang sama, pilih kelas tujuan, lalu Pindahkan yang dipilih dan konfirmasi. Pilihan tujuan dibatasi kelas lain dengan sekolah, kategori, tingkat, dan tahun ajaran yang sama; beda tingkat/tahun menggunakan proses kenaikan.
 
 `app/Actions/TransferClassStudents.php` memeriksa ulang akses, keanggotaan dan status aktif, serta menolak siswa yang sudah memiliki keputusan kenaikan pada tahun asal. Seluruh kelompok diproses dalam transaksi dan penguncian siswa; konflik penempatan membatalkan seluruh kelompok. Keanggotaan asal diganti tujuan dengan nomor absen null. Nilai kelas asal pada semester tahun yang sama diubah kelas_id-nya ke tujuan tanpa mengubah angka atau guru pencatat. Kehadiran/sikap/catatan berbasis siswa+semester tetap, begitu pula keanggotaan/nilai tahun lain. Riwayat keputusan kenaikan tidak ditulis ulang. Fitur belum memiliki jurnal khusus perpindahan atau pembatalan lewat UI.
+
+## Periode wali kelas — 10 Desember 2026
+
+`app/Concerns/SelectsHomeroomClass.php` dipakai Cetak Rapor dan Leger untuk pemilihan tahun/kelas yang konsisten. Jika tidak ada tahun aktif, default tahun terbaru yang memiliki kelas wali; jika tahun aktif ada tetapi belum ditugaskan, jangan diam-diam mengambil kelas lama. Form pemilih: `resources/views/components/homeroom-filters.blade.php`.
+
+Pergantian tahun/kelas mereset semester dan draft Rapor/pagination atau menghitung ulang Leger. Preview/PDF satu siswa mencari membership pada tahun semester serta wali pemiliknya; link membawa kelasId. Cetak Semua membawa kelasId dan membaca semua anggota kelas tanpa batas pagination. Ekspor leger memuat ulang data dan otorisasi pada server. Nama Arabic/catatan tidak boleh menulis siswa kelas lain.
+
+Perubahan ini hanya pada Cetak Rapor, Preview/PDF, dan Leger wali, bukan formulir Kehadiran/Catatan terpisah yang masih memiliki temuan lama. Tidak ada migrasi tambahan. Tahun ajaran, semester, kelas baru, penempatan siswa dan wali harus sudah diisi admin untuk menampilkan data baru.

@@ -90,7 +90,7 @@ class Edit extends Component
 
         session()->flash('message', 'Penugasan guru berhasil diperbarui.');
 
-        return redirect()->route('admin.penugasan-guru.index');
+        $this->redirectRoute('admin.penugasan-guru.index', navigate: true);
     }
 
     public function render()
