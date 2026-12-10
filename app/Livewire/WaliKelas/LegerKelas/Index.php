@@ -66,15 +66,13 @@ class Index extends Component
         $this->averages = [];
         $this->rankings = [];
 
-        $this->mataPelajarans = DB::table('guru_mata_pelajaran')
-            ->join('mata_pelajarans', 'guru_mata_pelajaran.mata_pelajaran_id', '=', 'mata_pelajarans.id')
-            ->where('guru_mata_pelajaran.tingkat', $this->kelas->tingkat)
-            ->where('guru_mata_pelajaran.kategori', $this->kelas->kategori)
-            ->where('mata_pelajarans.sekolah_id', $this->kelas->tahunAjaran->sekolah_id)
-            ->select('mata_pelajarans.*')
-            ->distinct()
-            ->orderBy('mata_pelajarans.nama')
-            ->get();
+        $this->mataPelajarans = \App\Models\MataPelajaran::where('sekolah_id', $this->kelas->tahunAjaran->sekolah_id)
+            ->where(function ($query): void {
+                $query->whereIn('id', DB::table('guru_mata_pelajaran')
+                    ->where('tingkat', $this->kelas->tingkat)->where('kategori', $this->kelas->kategori)
+                    ->where('semester_id', $this->semesterId)->select('mata_pelajaran_id'))
+                    ->orWhereIn('id', Nilai::where('kelas_id', $this->kelas->id)->where('semester_id', $this->semesterId)->select('mata_pelajaran_id'));
+            })->orderBy('nama')->get();
 
         // Get all students in this class
         $siswas = DB::table('kelas_siswa')

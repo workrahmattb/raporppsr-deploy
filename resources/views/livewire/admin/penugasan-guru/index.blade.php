@@ -5,7 +5,7 @@
             <h1 class="text-2xl font-bold text-gray-800">Penugasan Guru</h1>
             <p class="text-gray-600 mt-1">Kelola penugasan guru mengajar per tingkat</p>
         </div>
-        <a href="{{ route('admin.penugasan-guru.create') }}" wire:navigate class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition">
+        <a href="{{ route('admin.penugasan-guru.create', ['semesterId' => $semesterId]) }}" wire:navigate class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
             </svg>
@@ -23,32 +23,9 @@
         </div>
     @endif
 
-    <!-- Active Academic Info -->
-    @if($tahunAjaran || $semester)
-        <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <div class="flex-1">
-                    <div class="flex items-center space-x-6">
-                        @if($tahunAjaran)
-                            <div>
-                                <span class="text-sm font-medium text-gray-700">Tahun Ajaran:</span>
-                                <span class="ml-2 text-sm font-bold text-green-700">{{ $tahunAjaran->tahun }}</span>
-                            </div>
-                        @endif
-                        @if($semester)
-                            <div>
-                                <span class="text-sm font-medium text-gray-700">Semester:</span>
-                                <span class="ml-2 text-sm font-bold text-green-700">{{ $semester->nama }}</span>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
+    <x-assignment-period :tahun-ajarans="$tahunAjarans" :semesters="$semesters" :tahun-ajaran-id="$tahunAjaranId" />
+
+    <x-assignment-copy :legacy-count="$legacyCount" :show-legacy="$showLegacy" :semester-id="$semesterId" :source-semesters="$sourceSemesters" />
 
     <!-- Search & Filter -->
     <div class="mb-6 bg-white rounded-lg shadow-md p-4">
@@ -164,6 +141,7 @@
                         </svg>
                     </div>
                     <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">Hapus Penugasan?</h3>
+                    @error('assignmentToDelete')<p role="alert" class="mt-3 text-sm text-red-600">{{ $message }}</p>@enderror
                     <div class="mt-2 px-7 py-3">
                         <p class="text-sm text-gray-500">
                             Apakah Anda yakin ingin menghapus penugasan ini? Tindakan ini tidak dapat dibatalkan.

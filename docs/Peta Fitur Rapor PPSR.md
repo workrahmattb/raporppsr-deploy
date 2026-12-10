@@ -3,7 +3,7 @@ title: "Peta Fitur Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-12-05
+updated: 2026-12-10
 ---
 
 # Peta Fitur Rapor PPSR
@@ -12,7 +12,7 @@ Kembali ke [[Beranda Rapor PPSR]]. Hubungan data: [[Relasi Data Rapor PPSR]].
 
 ## Alur utama
 
-Sekolah → tahun ajaran dan semester → kelas Putra/Putri → anggota kelas → guru/mapel bersama → penugasan guru berdasarkan tingkat + kategori → input nilai → kehadiran/catatan → preview/PDF rapor dan leger Excel.
+Sekolah → tahun ajaran dan semester → kelas Putra/Putri → anggota kelas → guru/mapel bersama → penugasan guru berdasarkan tingkat + kategori + semester → input nilai → kehadiran/catatan → preview/PDF rapor dan leger Excel.
 
 ## Role dan pembatasan
 
@@ -48,7 +48,7 @@ Grup `/admin` menerima admin dan super_admin; `/super-admin/admins` hanya super_
 
 ## Perilaku penting
 
-- Kelas, siswa, dan penugasan memiliki kategori. Penugasan guru memakai tingkat VII–XII + kategori, bukan satu ID kelas. Guru dan mapel digunakan bersama.
+- Kelas, siswa, dan penugasan memiliki kategori. Penugasan guru memakai tingkat VII–XII + kategori + semester (tahun melalui semester), bukan satu ID kelas. Guru dan mapel digunakan bersama.
 - Detail guru menampilkan username/role; password berupa hash dan tidak ditampilkan. Penyimpanan password yang dapat dibuka kembali dibatalkan pengguna.
 - Password minimum 7 karakter, tanpa syarat kombinasi huruf/angka/simbol pada aturan yang disederhanakan. Periksa `AppServiceProvider`, `PasswordValidationRules`, dan formulir akun/guru sebelum mengubah.
 - Siswa admin: kolom orang tua pada tabel diganti input Nama Arabic; data orang tua tidak dihapus. Wali juga dapat mengedit Nama Arabic di Cetak Rapor, hanya untuk siswa kelasnya.
@@ -104,3 +104,13 @@ Form Input Nilai Guru menyediakan dropdown semester dalam tahun ajaran kelas. De
 Pilihan Tahun Ajaran dan Semester kini berada di halaman daftar sebelum tombol aksi, bukan di dalam form. Default tahun aktif sekolah; semester aktif pada tahun itu diprioritaskan, atau semester tersedia terbaru untuk melihat arsip. Tahun pilihan memfilter kelas menurut penugasan guru yang saat ini tersimpan (tingkat/mapel/kategori); belum ada histori penugasan per tahun yang terpisah.
 
 Tombol Input Nilai muncul untuk tahun dan semester aktif, selain itu Lihat Nilai. Link membawa semesterId; form membaca periode tersebut, dan tautan kembali membawa tahun/semester agar pilihan tetap. Form menampilkan ringkasan periode dan mode baca, tanpa dropdown semester. Server juga melarang simpan pada tahun nonaktif meskipun flag semester lama masih aktif. Tahun/semester lintas sekolah atau tidak cocok dengan kelas ditolak. Membuka arsip dengan semester tidak aktif tetap diizinkan walaupun tidak ada semester aktif pada tahun lama; jika tahun kelas belum punya semester sama sekali, form mengarah ke daftar.
+
+## Penugasan guru per tahun/semester — 10 Desember 2026
+
+- Tahun Ajaran/Semester tersedia pada daftar, tambah dan edit. Tahun berasal dari relasi semester, sehingga tidak menyimpan dua foreign key periode yang bisa bertentangan. Kategori/tingkat dan pencarian guru/mapel tetap.
+- Salin Penugasan pada daftar: pilih periode tujuan, periode sumber yang tanggal mulainya lebih awal, dan kategori. Aksi CopyTeacherAssignments menambahkan yang belum ada, melewati duplikat, serta tidak menyalin/mengubah nilai atau sumber. Bisa diulang tanpa penambahan ganda. Tidak menimpa atau menghapus penugasan tujuan yang sudah ada.
+- SaveTeacherAssignment memeriksa periode, sekolah, kategori dan duplikat. Penugasan dengan nilai tidak boleh diganti atau dihapus, termasuk perubahan guru/mapel/periode; gunakan baris baru untuk periode berikutnya. Penugasan tanpa nilai tetap bisa diedit/dihapus. Hasil simpan tetap redirect SPA ke daftar periode terkait.
+- Input Nilai Guru mengambil penugasan semester pilihan dan mengotorisasi ulang saat load/save. Akses tahun lama mengikuti penugasan periode lama, bukan daftar penugasan global terbaru. Periode tidak aktif tetap hanya lihat; penugasan nilai lama yang sudah hilang dipulihkan berdasarkan guru pencatat oleh migrasi.
+- Leger admin/wali mengambil mapel dari penugasan periode itu atau mapel yang benar-benar punya nilai kelas/semester tersebut. Dengan demikian, kolom nilai lama tetap ada meski penugasannya tidak ada. Statistik penugasan Dashboard Guru dibatasi periode aktif.
+- Data model: GuruMataPelajaran.semester(), semester_id pada pivot relasi Guru/Mapel; aksi dan trait SelectsAssignmentPeriod menjadi rujukan. Format rapor, formula/ranking, anggota kelas, kategori akses, dan aturan angka nilai tidak diganti.
+- Arsip lama tanpa periode tampil melalui pilihan Tampilkan arsip tanpa periode. Arsip tidak berlaku sebagai izin global. Migrasi tidak menebak periode lain yang tidak aktif dan belum ada bukti nilai; admin perlu meninjau/menyalin atau membuat penugasan periode tersebut.

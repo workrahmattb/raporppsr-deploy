@@ -3,7 +3,7 @@ title: "Catatan Pemeriksaan Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 # Catatan Pemeriksaan Rapor PPSR
@@ -56,3 +56,9 @@ Pekerjaan 24 November menyelaraskan README, panduan AI, peta fitur/data, panduan
 Penyebab kode yang ditemukan: Rapor/Leger mengambil kelas wali pertama tanpa tahun, Leger mengambil semester aktif global, dan Preview wali mengambil pivot kelas pertama. Diperbaiki dengan pemilihan tahun/kelas dan validasi konteks semester pada halaman, PDF serta export. Status penugasan/data hosting pengguna belum diperiksa langsung.
 
 10 tes/47 assertion lulus dalam SQLite in-memory (`/private/tmp/HomeroomAcademicYearTest.php`, tes sementara): default tahun baru, beralih tahun/kelas, nilai 81 tahun lama versus 92 tahun baru, reset draft/pagination, belum ditugaskan, semester tidak cocok, kelas milik wali lain, Preview, Cetak Semua lebih dari satu halaman (renderer PDF dimock), dan export data terpilih (Excel fake). Ini memeriksa data/alur, bukan tampilan visual PDF/XLSX penuh. Pint, kompilasi Blade, build lulus. Build tetap app-CXncEnrr.css pada pemeriksaan ini.
+
+## Verifikasi penugasan per periode — 10 Desember 2026
+
+17 tes/75 assertion lokal lulus pada `/private/tmp/AssignmentPeriodsTest.php` (sementara, bukan suite repo). Cakupan: migrasi mempertahankan ID arsip dan nilai, backfill periode aktif/bukti riwayat termasuk guru tanpa penugasan, up ulang tidak menggandakan, unique periode, copy idempotent dan batas kategori/sekolah/tanggal, tambah/edit/hapus, riwayat dengan nilai dilindungi, akses input nilai periode, simpan periode aktif, baca saja arsip, dan kolom leger historis admin/wali.
+
+Pint, Blade cache, route-list dan Vite build lulus. SQLite memakai adapter fixture untuk migrasi Maret MySQL lama; bukan verifikasi DDL MySQL produksi atau uji konkurensi antarproses. Boost schema yang tersedia mengembalikan daftar tabel kosong; skema hosting belum diperiksa langsung. Migrasi aplikasi/hosting, push, deploy tidak dilakukan agen. Build baru app-DjKzpm4u.css harus mengikuti manifest saat diterbitkan.

@@ -355,3 +355,19 @@ php artisan migrate --force --path=database/migrations/2026_12_04_192208_add_cla
 Hanya jika DONE, lanjutkan `php artisan optimize:clear`, `php artisan optimize`, dan `php artisan up`. Jika gagal, hentikan dan periksa error serta skema aktual; jangan rollback atau mengulang secara membabi buta karena DDL MySQL dapat tersimpan sebagian. Pastikan status Ran dan cek hasil penempatan sebelum mencoba proses kembali.
 
 Aset implementasi kenaikan adalah `app-Ccr52e2E.css` pada build saat dibuat; selalu ikuti manifest dari commit yang benar dan sinkronkan public/build ke Document Root terpisah bila aset berubah. Keberhasilan migrasi/perbaikan hosting belum dibuktikan dengan output DONE/Ran dalam percakapan ini.
+
+
+## Deployment penugasan per periode — 10 Desember 2026
+
+Update ini memerlukan migrasi **2026_12_10_063625_add_semester_to_guru_mata_pelajaran_table.php** dan build baru. Cadangkan database dan file hosting di luar Document Root, catat commit lama, hentikan input dengan maintenance, ambil kode beserta file migrasi/aksi/trait/komponen baru, lalu tinjau migrate:status. Jangan membuka aplikasi dengan kode baru tetapi skema lama.
+
+```bash
+php artisan down
+php artisan migrate --force --path=database/migrations/2026_12_10_063625_add_semester_to_guru_mata_pelajaran_table.php
+```
+
+Lanjutkan hanya jika DONE dan status Ran. Migrasi menyimpan semua baris penugasan lama sebagai arsip tanpa periode; menambah penugasan konkret dari periode aktif sekolah dan bukti nilai. Tidak menulis ulang tabel nilai. Periksa jumlah/isi nilai sebelum-sesudah, penugasan periode aktif dan lama, akses guru pencatat, serta leger/PDF. Data periode lama tanpa nilai/bukti tidak dipetakan secara asumsi; gunakan fitur salin atau tambah manual setelah review.
+
+Sinkronkan `public/build/.` ke `$HOME/public_html/rpi.ppsyafaaturrasul.com/build/` memakai WEB_ROOT yang ditetapkan ulang dan umask 022 (prosedur awal dokumen). Build saat implementasi: app-DjKzpm4u.css; ikuti manifest aktual, jangan hard-code hash lama. Lalu optimize:clear, optimize, up setelah semua tahap berhasil. Tidak ada dependensi baru sehingga composer update tidak diperlukan.
+
+Jika migrasi gagal, hentikan dan periksa error/skema: MySQL dapat menyimpan DDL sebagian. Jangan memakai rollback otomatis, fresh, seeder, atau menghapus tabel. Down migrasi sengaja menolak karena penggabungan kembali penugasan antarperiode menghilangkan riwayat. Update kode/migrasi ini belum dijalankan di hosting oleh agen.

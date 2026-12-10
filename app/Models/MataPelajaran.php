@@ -28,7 +28,7 @@ class MataPelajaran extends Model
     public function gurus()
     {
         return $this->belongsToMany(GuruRapor::class, 'guru_mata_pelajaran', 'mata_pelajaran_id', 'guru_id')
-            ->withPivot('tingkat', 'kategori')
+            ->withPivot('tingkat', 'kategori', 'semester_id')
             ->withTimestamps();
     }
 

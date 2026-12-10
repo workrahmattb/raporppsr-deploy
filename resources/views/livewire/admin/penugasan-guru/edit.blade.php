@@ -24,36 +24,12 @@
         </div>
     @endif
 
-    <!-- Active Academic Info -->
-    @if($tahunAjaran || $semester)
-        <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <div class="flex-1">
-                    <div class="flex items-center space-x-6">
-                        @if($tahunAjaran)
-                            <div>
-                                <span class="text-sm font-medium text-gray-700">Tahun Ajaran:</span>
-                                <span class="ml-2 text-sm font-bold text-green-700">{{ $tahunAjaran->tahun }}</span>
-                            </div>
-                        @endif
-                        @if($semester)
-                            <div>
-                                <span class="text-sm font-medium text-gray-700">Semester:</span>
-                                <span class="ml-2 text-sm font-bold text-green-700">{{ $semester->nama }}</span>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
+    <x-assignment-period :tahun-ajarans="$tahunAjarans" :semesters="$semesters" :tahun-ajaran-id="$tahunAjaranId" />
 
     <!-- Form -->
     <div class="bg-white rounded-lg shadow-md p-6">
         <form wire:submit="save">
+            @error('semesterId')<p class="mb-4 text-sm text-red-600">{{ $message }}</p>@enderror
             <div class="space-y-6">
                 <!-- Guru -->
                 <div>

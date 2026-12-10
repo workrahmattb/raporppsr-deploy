@@ -63,6 +63,7 @@ class Index extends Component
         $assignments = DB::table('guru_mata_pelajaran')
             ->join('mata_pelajarans', 'guru_mata_pelajaran.mata_pelajaran_id', '=', 'mata_pelajarans.id')
             ->where('guru_mata_pelajaran.guru_id', $guru->id)
+            ->where('guru_mata_pelajaran.semester_id', $semester?->id)
             ->where('mata_pelajarans.sekolah_id', auth()->user()->sekolah_id)
             ->select(
                 'guru_mata_pelajaran.id as assignment_id',

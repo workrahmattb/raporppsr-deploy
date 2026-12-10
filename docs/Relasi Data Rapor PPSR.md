@@ -3,7 +3,7 @@ title: "Relasi Data Rapor PPSR"
 tags:
   - raporppsr
   - dokumentasi
-updated: 2026-12-05
+updated: 2026-12-10
 ---
 
 # Relasi Data Rapor PPSR
@@ -21,7 +21,7 @@ Kembali ke [[Beranda Rapor PPSR]]. Ringkasan berdasarkan model/migrasi, bukan in
 | `kelas_siswa` | `kelas_id`, `siswa_id`, `nomor_absen`; keanggotaan siswa pada kelas |
 | GuruRapor / `gurus_rapor` | sekolah, akun User, penugasan, kelas wali |
 | MataPelajaran / `mata_pelajarans` | sekolah, nama Arab, kelompok, KKM, tingkat pada data mapel |
-| GuruMataPelajaran / `guru_mata_pelajaran` | guru + mapel + `tingkat` + `kategori`; pembeda unik penugasan |
+| GuruMataPelajaran / `guru_mata_pelajaran` | guru + mapel + `tingkat` + `kategori` + `semester_id`; pembeda unik penugasan, tahun lewat semester |
 | Nilai / `nilais` | siswa, kelas, mapel, semester, guru |
 | NilaiSikap, Kehadiran, CatatanWaliKelas | siswa dan semester; periksa atribut model/migrasi untuk detail |
 | KenaikanKelas / `kenaikan_kelas` | siswa + semester unik, keputusan Naik/Tinggal/Lulus, nama kelas tujuan, ID kelas asal/tujuan nullable |
@@ -54,3 +54,11 @@ Gunakan Boost `database-schema` sebelum perubahan skema dan `database-query` unt
 Keanggotaan `kelas_siswa` menyimpan kelas lintas tahun. Aksi `EnrollStudentInClass` mengunci siswa dan menolak kelas kedua pada tahun yang sama; belum ada constraint database yang menghitung tahun lewat relasi kelas. Semua jalur penambahan baru harus memakai aksi tersebut. Data ganda lama tidak dibersihkan otomatis.
 
 `PromoteClassStudents` menambahkan keanggotaan tujuan serta mencatat `kenaikan_kelas`; kelulusan mengubah status tanpa menghapus keanggotaan. Migrasi Desember memperluas enum keputusan dan menambah foreign key nullable `kelas_asal_id`/`kelas_tujuan_id`. Baris lama dipertahankan tanpa backfill tebakan. Rollback menolak bila sudah ada keputusan Lulus; penghapusan kolom riwayat juga bersifat kehilangan informasi, sehingga gunakan forward fix pada produksi.
+
+## Periode penugasan — 10 Desember 2026
+
+Migrasi `2026_12_10_063625...` menambah semester_id nullable dengan foreign key restrictOnDelete, serta unique guru/mapel/tingkat/kategori/semester. Nullable hanya untuk arsip penugasan lama; formulir baru mewajibkan periode. Tahun tidak diduplikasi ke kolom lain. Baris arsip dan ID-nya tetap; baris konkret baru dibuat untuk periode aktif pada tahun aktif sekolah serta bukti nilai valid. Bukti menghubungkan nilai, guru, mapel, kelas (tingkat/kategori), dan semester dengan sekolah serta tahun kelas yang sesuai. Guru/mapel/kelas yatim atau tahun yang bertentangan tidak dipetakan dengan dugaan. Nilai, siswa, kelas, keanggotaan, dan catatan tidak diubah migrasi.
+
+Penugasan historis berdasarkan semua nilai valid juga dipulihkan meski tidak ada baris penugasan global lagi. Semua query operasional memakai semester konkret; arsip null tidak menjadi hak akses otomatis. Copy menambahkan periode baru tanpa backfill semua semester secara membabi buta. Review data sesudah migrasi, terutama periode tanpa nilai dan tanpa periode aktif.
+
+Up mempunyai guard untuk kolom/index dan deduplikasi backfill agar aman diperiksa kembali bila ada DDL parsial, tetapi jangan mengulang migrasi gagal tanpa meninjau skema. Down sengaja menolak rollback yang akan menghilangkan riwayat periode; gunakan forward fix setelah backup. Migrasi diuji pada SQLite in-memory, belum diverifikasi terhadap skema MySQL hosting yang pernah dimodifikasi manual.

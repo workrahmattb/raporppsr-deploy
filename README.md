@@ -2,7 +2,7 @@
 
 Aplikasi manajemen rapor madrasah berbasis Laravel 12 dan Livewire 4: data siswa/guru/kelas, penugasan guru, nilai, kehadiran, catatan wali kelas, PDF rapor berbahasa Arab, serta ekspor leger Excel. Kenaikan kelas massal mendukung Naik, Tinggal, dan Lulus dengan riwayat keanggotaan lintas tahun. Data akademik dipisahkan menurut kategori Putra/Putri; guru dan mata pelajaran digunakan bersama dalam sekolah.
 
-Dokumentasi ditinjau terhadap kode pada **24 November 2026**. Ini bukan hasil audit menyeluruh atau pemeriksaan langsung database produksi.
+Dokumentasi diperbarui hingga **10 Desember 2026**; pemeriksaan dilakukan bertahap pada area yang dicatat. Ini bukan hasil audit menyeluruh atau pemeriksaan langsung database produksi.
 
 ## Mulai membaca
 
@@ -65,3 +65,9 @@ Tidak semua fitur memakai periode pada akun; lihat penjelasan per fitur dalam do
 Buka Kelola Kelas → Kelola Siswa → Kenaikan / Kelulusan. Siswa aktif boleh masuk kelas pada tahun berbeda, tetapi aksi penambahan menolak kelas kedua pada tahun yang sama. Naik/Tinggal menambahkan keanggotaan baru; Lulus mengubah status. Nilai, catatan, dan kelas lama tidak dipindahkan atau dihapus. Lihat peta fitur untuk aturan tingkat, kategori, dan semester.
 
 Fitur membutuhkan migrasi `2026_12_04_192208_add_class_history_to_kenaikan_kelas_table.php`. Jika kode sudah diperbarui tetapi migrasi masih Pending, proses dapat gagal 500 karena kolom `kelas_asal_id` belum ada. Ikuti panduan deploy dan jangan menggunakan migrate:fresh.
+
+## Penugasan guru per periode
+
+Penugasan disimpan per semester, dengan tahun ajaran ditentukan melalui relasi semester. Admin memilih Tahun Ajaran/Semester pada daftar dan formulir, lalu dapat menyalin penugasan dari periode lebih awal per Putra/Putri. Duplikat dilewati tanpa menimpa data. Penugasan yang memiliki nilai tidak dapat diubah/dihapus lewat UI agar akses riwayat tetap tersedia.
+
+Migrasi `2026_12_10_063625_add_semester_to_guru_mata_pelajaran_table.php` wajib sebelum memakai kode ini. Baris penugasan lama tetap sebagai arsip tanpa periode; migrasi membuat baris periode aktif sekolah dan periode yang terbukti dari nilai, termasuk guru pencatat yang penugasan lamanya sudah dihapus. Nilai tidak ditulis ulang. Periksa daftar tiap periode setelah migrasi dan gunakan fitur salin untuk periode baru. Ikuti panduan cPanel untuk backup, maintenance, migrasi, dan sinkronisasi build.

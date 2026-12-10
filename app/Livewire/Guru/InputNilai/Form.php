@@ -99,35 +99,37 @@ class Form extends Component
 
     public function save()
     {
-        $this->authorizeAssignment(forWriting: true);
-        $this->validate();
+        DB::transaction(function (): void {
+            $this->authorizeAssignment(forWriting: true);
+            $this->validate();
 
-        $studentCount = DB::table('kelas_siswa')
-            ->where('kelas_id', $this->kelasId)
-            ->whereIn('siswa_id', array_keys($this->nilaiData))
-            ->count();
-        abort_unless($studentCount === count($this->nilaiData), 403);
+            $studentCount = DB::table('kelas_siswa')
+                ->where('kelas_id', $this->kelasId)
+                ->whereIn('siswa_id', array_keys($this->nilaiData))
+                ->count();
+            abort_unless($studentCount === count($this->nilaiData), 403);
 
-        $guruId = auth()->user()->guruProfile->id ?? null;
+            $guruId = auth()->user()->guruProfile->id ?? null;
 
-        foreach ($this->nilaiData as $siswaId => $data) {
-            // Only save if at least one nilai is filled
-            if (! empty($data['nilai_pengetahuan']) || ! empty($data['nilai_keterampilan'])) {
-                Nilai::updateOrCreate(
-                    [
-                        'siswa_id' => $siswaId,
-                        'kelas_id' => $this->kelasId,
-                        'mata_pelajaran_id' => $this->mataPelajaranId,
-                        'semester_id' => $this->semesterId,
-                    ],
-                    [
-                        'guru_id' => $guruId,
-                        'nilai_pengetahuan' => $data['nilai_pengetahuan'] ?: null,
-                        'nilai_keterampilan' => $data['nilai_keterampilan'] ?: null,
-                    ]
-                );
+            foreach ($this->nilaiData as $siswaId => $data) {
+                // Only save if at least one nilai is filled
+                if (! empty($data['nilai_pengetahuan']) || ! empty($data['nilai_keterampilan'])) {
+                    Nilai::updateOrCreate(
+                        [
+                            'siswa_id' => $siswaId,
+                            'kelas_id' => $this->kelasId,
+                            'mata_pelajaran_id' => $this->mataPelajaranId,
+                            'semester_id' => $this->semesterId,
+                        ],
+                        [
+                            'guru_id' => $guruId,
+                            'nilai_pengetahuan' => $data['nilai_pengetahuan'] ?: null,
+                            'nilai_keterampilan' => $data['nilai_keterampilan'] ?: null,
+                        ]
+                    );
+                }
             }
-        }
+        });
 
         session()->flash('message', 'Nilai berhasil disimpan.');
         $this->loadNilaiData(); // Reload to show saved data
@@ -139,21 +141,23 @@ class Form extends Component
             $query->where('sekolah_id', auth()->user()->sekolah_id);
         })->findOrFail($this->kelasId);
 
-        $guru = auth()->user()->guruProfile;
-        abort_unless($guru && DB::table('guru_mata_pelajaran')
-            ->where('guru_id', $guru->id)
-            ->where('mata_pelajaran_id', $this->mataPelajaranId)
-            ->where('tingkat', $kelas->tingkat)
-            ->where('kategori', $kelas->kategori)
-            ->exists(), 403, 'Anda tidak ditugaskan mengajar mata pelajaran pada kategori kelas ini.');
-
         $semester = Semester::where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
-            ->whereKey($this->semesterId)->first();
+            ->whereKey($this->semesterId)->when($forWriting, fn ($query) => $query->lockForUpdate())->first();
         if (! $semester || ($forWriting && (! $semester->is_active || ! $kelas->tahunAjaran->is_active))) {
             throw ValidationException::withMessages([
                 'semesterId' => 'Semester tidak sesuai tahun ajaran kelas atau sudah tidak aktif. Muat ulang halaman sebelum menyimpan nilai.',
             ]);
         }
+
+        $guru = auth()->user()->guruProfile;
+        abort_unless($guru && DB::table('guru_mata_pelajaran')
+            ->where('guru_id', $guru->id)
+            ->where('semester_id', $this->semesterId)
+            ->where('mata_pelajaran_id', $this->mataPelajaranId)
+            ->where('tingkat', $kelas->tingkat)
+            ->where('kategori', $kelas->kategori)
+            ->exists(), 403, 'Anda tidak ditugaskan mengajar mata pelajaran pada kategori kelas ini.');
+
         $this->kelas = $kelas;
         $this->semester = $semester;
     }
