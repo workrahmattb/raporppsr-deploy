@@ -6,12 +6,15 @@ use App\Exports\LegerKelasExport;
 use App\Models\KelasRapor;
 use App\Models\Nilai;
 use App\Models\Semester;
+use App\Models\TahunAjaran;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Maatwebsite\Excel\Facades\Excel;
 
 class Index extends Component
 {
+    public $tahunAjaranId;
+
     public $kelasId;
 
     public $semesterId;
@@ -28,32 +31,50 @@ class Index extends Component
 
     public $rankings = [];
 
-    public function mount()
+    public function mount(): void
     {
-        // Get active semester
-        $this->semester = Semester::where('is_active', true)->first();
-        $this->semesterId = $this->semester->id ?? null;
+        $this->tahunAjaranId = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)
+            ->where('is_active', true)->orderByDesc('tanggal_mulai')->orderByDesc('id')->value('id');
+        $this->pilihSemesterTahunAjaran();
+    }
+
+    protected function pilihSemesterTahunAjaran(): void
+    {
+        $this->semester = Semester::where('tahun_ajaran_id', $this->tahunAjaranId)
+            ->whereHas('tahunAjaran', fn ($query) => $query->where('sekolah_id', auth()->user()->sekolah_id))
+            ->orderByDesc('is_active')->orderByDesc('tanggal_mulai')->orderByDesc('id')->first();
+        $this->semesterId = $this->semester?->id;
+    }
+
+    public function updatedTahunAjaranId(): void
+    {
+        $this->kelasId = null;
+        $this->pilihSemesterTahunAjaran();
+        $this->loadLegerData();
     }
 
     public function loadLegerData()
     {
-        if (! $this->kelasId || ! $this->semesterId) {
-            $this->legerData = [];
-            $this->mataPelajarans = [];
-            $this->averages = [];
-            $this->rankings = [];
+        $this->kelas = null;
+        $this->semester = null;
+        $this->legerData = [];
+        $this->mataPelajarans = [];
+        $this->averages = [];
+        $this->rankings = [];
 
+        if (! $this->tahunAjaranId) {
             return;
         }
 
-        $this->kelas = KelasRapor::with('tahunAjaran')->findOrFail($this->kelasId);
+        TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)->findOrFail($this->tahunAjaranId);
+        $this->kelas = $this->kelasId
+            ? KelasRapor::with('tahunAjaran')->where('tahun_ajaran_id', $this->tahunAjaranId)->findOrFail($this->kelasId)
+            : null;
+        $this->semester = $this->semesterId
+            ? Semester::where('tahun_ajaran_id', $this->tahunAjaranId)->findOrFail($this->semesterId)
+            : null;
 
-        if (! $this->kelas) {
-            $this->legerData = [];
-            $this->mataPelajarans = [];
-            $this->averages = [];
-            $this->rankings = [];
-
+        if (! $this->kelas || ! $this->semester) {
             return;
         }
 
@@ -165,20 +186,18 @@ class Index extends Component
 
     public function updatedSemesterId()
     {
-        $this->semester = Semester::find($this->semesterId);
         $this->loadLegerData();
     }
 
     public function export()
     {
-        if (! $this->kelasId || ! $this->semesterId) {
+        if (! $this->tahunAjaranId || ! $this->kelasId || ! $this->semesterId) {
             session()->flash('error', 'Silakan pilih kelas dan semester terlebih dahulu.');
 
             return;
         }
 
         $this->loadLegerData();
-        $this->semester = Semester::findOrFail($this->semesterId);
 
         $fileName = 'Leger_Kelas_'.str_replace(' ', '_', $this->kelas->nama).'_'.
                     str_replace('/', '-', $this->semester->nama).'_'.
@@ -197,10 +216,14 @@ class Index extends Component
 
     public function render()
     {
-        $kelasList = KelasRapor::with('tahunAjaran')->orderBy('nama')->get();
-        $semesters = Semester::orderBy('tahun_ajaran_id', 'desc')->orderBy('nama')->get();
+        $tahunAjarans = TahunAjaran::where('sekolah_id', auth()->user()->sekolah_id)->orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $kelasList = KelasRapor::with('tahunAjaran')->where('tahun_ajaran_id', $this->tahunAjaranId)
+            ->whereHas('tahunAjaran', fn ($query) => $query->where('sekolah_id', auth()->user()->sekolah_id))->orderBy('nama')->get();
+        $semesters = Semester::with('tahunAjaran')->where('tahun_ajaran_id', $this->tahunAjaranId)
+            ->whereHas('tahunAjaran', fn ($query) => $query->where('sekolah_id', auth()->user()->sekolah_id))->orderBy('nama')->get();
 
         return view('livewire.admin.leger-kelas.index', [
+            'tahunAjarans' => $tahunAjarans,
             'kelasList' => $kelasList,
             'semesters' => $semesters,
         ])->layout('layouts.app', ['title' => 'Leger Kelas']);

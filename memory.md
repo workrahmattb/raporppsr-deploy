@@ -382,3 +382,22 @@ if (!function_exists('toArabicNumerals')) {
 - Data telepon/email, keanggotaan kelas, nilai, filter, pagination, dan edit nama Arabic tidak diubah. Tidak ada migrasi, dependensi atau perubahan aset build untuk perubahan ini.
 - Verifikasi sementara /private/tmp/StudentActiveClassColumnTest.php: 2 tes/10 assertions lulus pada SQLite in-memory, mencakup kelas tahun aktif, tanpa tahun aktif, isolasi tahun sekolah lain, serta data kontak dan keanggotaan lama tetap ada. Pint dan view:cache lulus. Bukan suite permanen repo; hosting belum diverifikasi.
 - Saat menulis catatan ini, perubahan lokal hanya Index.php Admin/Siswa, view tabel siswa dan memory.md. Belum commit/push/deploy oleh agen. Deployment tetap backup database/file, pull fast-forward dan bersihkan cache; periksa pending migration dari commit lain sebelum melanjutkan. Document root cPanel terpisah: $HOME/public_html/rpi.ppsyafaaturrasul.com; sinkronkan public/build bila pull juga membawa perubahan aset.
+
+
+## Filter Tahun Ajaran Leger Admin — 16 Desember 2026
+
+- Ditambahkan tahunAjaranId pada Admin/LegerKelas/Index dan dropdown Tahun Ajaran sebelum Kelas/Semester. Default tahun aktif sekolah pengguna; tanpa tahun aktif tidak otomatis mengambil tahun lama. Kelas dan semester hanya tahun pilihan/sekolah pengguna, termasuk Super Admin; scope kategori admin tetap berlaku.
+- Pergantian tahun mengosongkan kelas, tabel, mapel, rata-rata/ranking, lalu memilih semester aktif atau terbaru tersedia pada tahun tersebut. Tahun lama dapat dipilih. loadLegerData dan export memverifikasi tahun milik sekolah dan kelas/semester cocok tahun; ID lintas tahun/sekolah ditolak. Rumus nilai/rata-rata/ranking dan format Excel tidak diubah.
+- Klarifikasi untuk pengguna: reset saat mengganti tahun hanya mengosongkan pilihan kelas dan hasil yang tampil pada halaman. Tidak menghapus kelas, keanggotaan, atau nilai di database; pilih kembali tahun lama untuk melihat leger lama.
+- Hasil tes: 6 tes / 23 assertions lulus.
+- Verifikasi sementara /private/tmp/AdminLegerYearTest.php menggunakan SQLite in-memory dengan adapter migrasi MySQL lama, bukan suite repo atau database produksi: default/ganti tahun, tanpa tahun aktif/tanpa kelas/semester, penolakan kelas dan semester tahun lain, isolasi sekolah Super Admin, serta ekspor tahun sebelumnya melalui Excel fake. Tidak memeriksa visual file Excel/browser/hosting.
+- Pint, Blade cache, Vite build dan diff-check dijalankan. Build tetap app-DjKzpm4u.css; tanpa migrasi/dependensi baru. Perubahan lokal, belum commit/push/deploy oleh agen. Peta Fitur diperbarui; graf lama tidak dibangun ulang.
+
+
+## Cetak Semua Rapor: batas HTML mPDF — 17 Desember 2026
+
+- Pengguna melaporkan HTTP 500 saat Cetak Semua per kelas pada Admin dan Wali Kelas. Log lokal terakhir masih November (koneksi MySQL), bukan bukti error hosting terbaru; log hosting diminta tetapi belum diterima.
+- Reproduksi lokal dengan template aktual, logo bawaan dan 30 siswa simulasi tanpa nilai menghasilkan HTML 4.400.087 byte; mPDF 8.2.7 gagal karena pcre.backtrack_limit 1.000.000. Ini penyebab yang terverifikasi lokal, belum konfirmasi log hosting.
+- Kedua printAllByClass mengganti loadView menjadi chunkLoadView bawaan carlos-meneses/laravel-mpdf 2.1.13. Template bersama print-all diberi marker HTML rapor-student-chunk sebelum setiap siswa; CSS, isi rapor dan pemisah halaman tetap. Tiap bagian diproses terpisah menjadi satu PDF, tanpa menaikkan konfigurasi PHP/dependensi atau mengubah data/query akademik.
+- Setelah perbaikan, reproduksi yang sama berhasil menjadi PDF 30 halaman/282.829 byte. Halaman pertama dirender ke PNG dan diperiksa visual. Dua tes HTTP sementara /private/tmp/ClassReportPdfTest.php lulus 2 tes/6 assertions: route Admin dan Wali Kelas memakai renderer mPDF nyata untuk 30 siswa. Fixture SQLite in-memory/adaptor migrasi MySQL lama, bukan suite repo atau DB produksi; tes simulasi belum mewakili seluruh variasi nilai/logo produksi.
+- Pint, view:cache, diff-check lulus. Tidak ada migrasi/build/dependensi baru. Belum commit/push/deploy oleh agen; perubahan Leger sebelumnya tetap dipertahankan. Konfirmasi hosting memerlukan update kode dan uji ulang; jika tetap 500 baca log hosting terbaru, jangan menganggap semua 500 berasal dari batas ini.

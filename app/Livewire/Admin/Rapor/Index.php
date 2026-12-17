@@ -113,7 +113,7 @@ class Index extends Component
         }
 
         // Generate PDF with all students
-        $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::loadView('livewire.admin.rapor.print-all', [
+        $pdf = \Mccarlosen\LaravelMpdf\Facades\LaravelMpdf::chunkLoadView('<!-- rapor-student-chunk -->', 'livewire.admin.rapor.print-all', [
             'allRaporData' => $allRaporData,
             'kelas' => $kelas,
             'semester' => $semester,
